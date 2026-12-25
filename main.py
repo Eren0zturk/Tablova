@@ -2,10 +2,11 @@ import os
 
 import flet as ft
 
+from ekranlar.tablo_formu import TabloFormu
 from ekranlar.veri_ekrani import VeriEkrani
 from ekranlar.yan_menu import YanMenu
 from ekranlar.yapi_ekrani import YapiEkrani
-from renkler import KREM, YESIL
+from renkler import KIRMIZI, KREM, YESIL
 from veritabani import Veritabani
 
 KLASOR = os.path.dirname(os.path.abspath(__file__))
@@ -29,6 +30,9 @@ def main(page):
         size=22,
         weight=ft.FontWeight.BOLD,
         color=YESIL,
+        max_lines=1,
+        overflow=ft.TextOverflow.ELLIPSIS,
+        expand=True,
     )
     yapi_ekrani.govde.visible = False
 
@@ -51,8 +55,20 @@ def main(page):
         ),
     )
 
+    def tablo_sil_tiklandi(e):
+        tablo_formu.silmeyi_sor(baslik.value)
+
+    tablo_sil_dugmesi = ft.TextButton(
+        "Tabloyu sil",
+        icon=ft.Icons.DELETE_OUTLINE,
+        style=ft.ButtonStyle(color=KIRMIZI),
+        visible=False,
+        on_click=tablo_sil_tiklandi,
+    )
+
     def dosya_degisti():
         sekmeler.visible = False
+        tablo_sil_dugmesi.visible = False
         if veritabani.tablolari_getir():
             baslik.value = "Verilerini görmek için soldan bir tablo seç."
         else:
@@ -63,15 +79,33 @@ def main(page):
         yapi_ekrani.sutunlari_goster(veritabani.sutunlari_getir(tablo))
         baslik.value = tablo
         sekmeler.visible = True
+        tablo_sil_dugmesi.visible = True
 
-    yan_menu = YanMenu(page, veritabani, dosya_degisti, tablo_secildi)
+    def tablo_olusturuldu(tablo):
+        yan_menu.tablolari_goster()
+        yan_menu.tabloyu_sec(tablo)
+
+    def tablo_silindi():
+        yan_menu.tablolari_goster()
+        dosya_degisti()
+        page.update()
+
+    tablo_formu = TabloFormu(page, veritabani, tablo_olusturuldu, tablo_silindi)
+    yan_menu = YanMenu(
+        page, veritabani, dosya_degisti, tablo_secildi, tablo_formu.yeni_tablo
+    )
 
     page.add(
         ft.Row(
             controls=[
                 yan_menu.govde,
                 ft.Container(
-                    content=ft.Column(controls=[baslik, sekmeler]),
+                    content=ft.Column(
+                        controls=[
+                            ft.Row(controls=[baslik, tablo_sil_dugmesi]),
+                            sekmeler,
+                        ]
+                    ),
                     padding=30,
                     expand=True,
                 ),

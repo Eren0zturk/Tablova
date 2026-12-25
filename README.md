@@ -16,6 +16,8 @@ python main.py
 
 - **Dosya aç:** Var olan bir SQLite dosyasını seçer.
 - **Yeni oluştur:** Önce klasörü, sonra dosya adını sorar. Var olan bir dosyanın üzerine yazmaz.
+- **Yeni tablo:** Tablonun adını ve sütunlarını sorar, tabloyu oluşturur.
+- **Tabloyu sil:** Onay aldıktan sonra seçilen tabloyu siler.
 - **Veriler sekmesi:** Soldan seçilen tablonun satırlarını 50'şer gösterir ve bütün sütunlarda arama yapar.
 - **Satır ekle:** Seçilen tabloya yeni satır ekler.
 - **Satıra tıklama:** Satırı düzenleme ve silme formunu açar.
@@ -31,6 +33,7 @@ python main.py
 | `ekranlar/yan_menu.py` | Dosya düğmeleri ve tablo listesi |
 | `ekranlar/veri_ekrani.py` | Satırları sayfa sayfa gösterir, arama yapar |
 | `ekranlar/tablo.py` | Başlığı sabit duran tabloyu çizer |
+| `ekranlar/tablo_formu.py` | Tablo oluşturma formu ve silme onayı |
 | `ekranlar/satir_formu.py` | Satır ekleme, düzenleme ve silme formu |
 | `ekranlar/mesaj.py` | Bilgi ve hata mesajlarını gösterir |
 | `ekranlar/yapi_ekrani.py` | Sütunları gösterir |
@@ -41,7 +44,7 @@ python main.py
 - [x] Veritabanı dosyası açma ve oluşturma
 - [x] Tabloları ve sütunları gösterme
 - [x] Verileri görme, arama, ekleme, düzenleme, silme
-- [ ] Tablo oluşturma ve silme
+- [x] Tablo oluşturma ve silme
 - [ ] SQL çalıştırma ve hatayı gösterme
 - [ ] Değişiklikleri kaydetme veya geri alma
 - [ ] CSV içe ve dışa aktarma

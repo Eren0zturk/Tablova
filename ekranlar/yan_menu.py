@@ -11,11 +11,12 @@ YASAK_HARFLER = '\\/:*?"<>|'
 
 
 class YanMenu:
-    def __init__(self, page, veritabani, dosya_degisti, tablo_secildi):
+    def __init__(self, page, veritabani, dosya_degisti, tablo_secildi, yeni_tablo):
         self.page = page
         self.veritabani = veritabani
         self.dosya_degisti = dosya_degisti
         self.tablo_secildi = tablo_secildi
+        self.yeni_tablo = yeni_tablo
         self.dosya_secici = ft.FilePicker()
         self.dosya_adi = ft.Text("Açık dosya yok", color=KREM)
         self.tablo_listesi = ft.ListView(expand=True, spacing=5)
@@ -34,6 +35,13 @@ class YanMenu:
             bgcolor=KREM,
             color=YESIL,
             on_click=self.olustur_tiklandi,
+        )
+        self.yeni_tablo_dugmesi = ft.TextButton(
+            "Yeni tablo",
+            icon=ft.Icons.ADD,
+            style=ft.ButtonStyle(color=KREM),
+            visible=False,
+            on_click=self.yeni_tablo_tiklandi,
         )
         self.klasor = None
         self.ad_kutusu = ft.TextField(
@@ -70,7 +78,13 @@ class YanMenu:
                     self.ac_dugmesi,
                     self.olustur_dugmesi,
                     self.dosya_adi,
-                    ft.Text("Tablolar", color=KREM, weight=ft.FontWeight.BOLD),
+                    ft.Row(
+                        controls=[
+                            ft.Text("Tablolar", color=KREM, weight=ft.FontWeight.BOLD),
+                            self.yeni_tablo_dugmesi,
+                        ],
+                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    ),
                     self.tablo_listesi,
                 ],
                 spacing=15,
@@ -140,6 +154,7 @@ class YanMenu:
 
     def ekrani_yenile(self):
         self.dosya_adi.value = os.path.basename(self.veritabani.yol)
+        self.yeni_tablo_dugmesi.visible = True
         self.tablolari_goster()
         self.dosya_degisti()
         self.page.update()
@@ -157,14 +172,20 @@ class YanMenu:
                 )
             )
 
+    def yeni_tablo_tiklandi(self, e):
+        self.yeni_tablo()
+
     def tabloya_tiklandi(self, e):
+        self.tabloyu_sec(e.control.data)
+
+    def tabloyu_sec(self, tablo):
         try:
-            self.tablo_secildi(e.control.data)
+            self.tablo_secildi(tablo)
         except sqlite3.Error as hata:
             hata_goster(self.page, f"Could not read table: {hata}")
             return
         for satir in self.tablo_listesi.controls:
-            secili = satir.data == e.control.data
+            secili = satir.data == tablo
             satir.bgcolor = KREM if secili else None
             satir.content.color = YESIL if secili else KREM
         self.page.update()

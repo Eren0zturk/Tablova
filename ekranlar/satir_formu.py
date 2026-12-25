@@ -77,7 +77,7 @@ class SatirFormu:
             )
         self.hata_yazisi.value = ""
         alanlar = ft.Column(
-            controls=list(self.kutular.values()),
+            controls=[ft.Container(height=1), *self.kutular.values()],
             scroll=ft.ScrollMode.AUTO,
             expand=True,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH,

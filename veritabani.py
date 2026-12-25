@@ -63,6 +63,25 @@ class Veritabani:
             (tablo,),
         ).fetchall()
 
+    def tablo_olustur(self, tablo, sutunlar):
+        tanimlar = []
+        anahtarlar = []
+        for ad, tur, anahtar, zorunlu in sutunlar:
+            tanim = f"{tirnakla(ad)} {tur}"
+            if zorunlu:
+                tanim = tanim + " NOT NULL"
+            tanimlar.append(tanim)
+            if anahtar:
+                anahtarlar.append(tirnakla(ad))
+        if anahtarlar:
+            tanimlar.append(f"PRIMARY KEY ({', '.join(anahtarlar)})")
+        self.baglanti.execute(
+            f"CREATE TABLE {tirnakla(tablo)} ({', '.join(tanimlar)})"
+        )
+
+    def tablo_sil(self, tablo):
+        self.baglanti.execute(f"DROP TABLE {tirnakla(tablo)}")
+
     def arama_kosulu(self, tablo, aranan):
         if not aranan:
             return ""
