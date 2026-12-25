@@ -25,18 +25,25 @@ def satir_olustur(yazilar, genislikler, renk=None):
     )
 
 
-def tablo_olustur(basliklar, satirlar, sona_kaydir=False):
+def tablo_olustur(basliklar, satirlar, sona_kaydir=False, satir_tiklandi=None):
     baslik_yazilari = [
         ft.Text(baslik, color=KREM, weight=ft.FontWeight.BOLD) for baslik in basliklar
     ]
     genislikler = [
         genislik_bul(sutun) for sutun in zip(baslik_yazilari, *satirlar)
     ]
+    satir_kutulari = []
+    for sira, satir in enumerate(satirlar):
+        kutu = satir_olustur(satir, genislikler)
+        kutu.data = sira
+        kutu.on_click = satir_tiklandi
+        kutu.ink = satir_tiklandi is not None
+        satir_kutulari.append(kutu)
     tablo = ft.Column(
         controls=[
             satir_olustur(baslik_yazilari, genislikler, YESIL),
             ft.ListView(
-                controls=[satir_olustur(satir, genislikler) for satir in satirlar],
+                controls=satir_kutulari,
                 expand=True,
                 auto_scroll=sona_kaydir,
             ),

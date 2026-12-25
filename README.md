@@ -17,7 +17,9 @@ python main.py
 - **Dosya aç:** Var olan bir SQLite dosyasını seçer.
 - **Yeni oluştur:** Önce klasörü, sonra dosya adını sorar. Var olan bir dosyanın üzerine yazmaz.
 - **Veriler sekmesi:** Soldan seçilen tablonun satırlarını 50'şer gösterir ve bütün sütunlarda arama yapar.
-- **Satır ekle:** Seçilen tabloya yeni satır ekler. Kaydetme özelliği gelene kadar eklenen satırlar uygulama kapanınca kaybolur.
+- **Satır ekle:** Seçilen tabloya yeni satır ekler.
+- **Satıra tıklama:** Satırı düzenleme ve silme formunu açar.
+- Kaydetme özelliği gelene kadar yapılan değişiklikler uygulama kapanınca kaybolur.
 - **Yapı sekmesi:** Sütun adlarını, türlerini ve birincil anahtarı gösterir.
 
 ## Dosyalar
@@ -29,7 +31,7 @@ python main.py
 | `ekranlar/yan_menu.py` | Dosya düğmeleri ve tablo listesi |
 | `ekranlar/veri_ekrani.py` | Satırları sayfa sayfa gösterir, arama yapar |
 | `ekranlar/tablo.py` | Başlığı sabit duran tabloyu çizer |
-| `ekranlar/satir_formu.py` | Yeni satır formunu açar |
+| `ekranlar/satir_formu.py` | Satır ekleme, düzenleme ve silme formu |
 | `ekranlar/mesaj.py` | Bilgi ve hata mesajlarını gösterir |
 | `ekranlar/yapi_ekrani.py` | Sütunları gösterir |
 | `renkler.py` | Uygulamanın renkleri |
@@ -38,7 +40,7 @@ python main.py
 
 - [x] Veritabanı dosyası açma ve oluşturma
 - [x] Tabloları ve sütunları gösterme
-- [ ] Verileri görme, arama, ekleme, düzenleme, silme
+- [x] Verileri görme, arama, ekleme, düzenleme, silme
 - [ ] Tablo oluşturma ve silme
 - [ ] SQL çalıştırma ve hatayı gösterme
 - [ ] Değişiklikleri kaydetme veya geri alma

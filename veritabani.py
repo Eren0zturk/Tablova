@@ -76,8 +76,23 @@ class Veritabani:
         sql += self.arama_kosulu(tablo, aranan)
         return self.baglanti.execute(sql, {"aranan": aranan}).fetchone()[0]
 
+    def kimlik_sutunlari(self, tablo):
+        rowid_yok = self.baglanti.execute(
+            "SELECT wr FROM pragma_table_list WHERE schema = 'main' AND name = ?",
+            (tablo,),
+        ).fetchone()[0]
+        sutunlar = self.sutunlari_getir(tablo)
+        if rowid_yok:
+            return [tirnakla(ad) for ad, tur, anahtar in sutunlar if anahtar]
+        adlar = [sutun[0].lower() for sutun in sutunlar]
+        for ad in ["rowid", "_rowid_", "oid"]:
+            if ad not in adlar:
+                return [ad]
+        raise sqlite3.OperationalError("table has no usable row id")
+
     def satirlari_getir(self, tablo, aranan, sayfa):
-        sql = f"SELECT * FROM {tirnakla(tablo)}"
+        kimlik_sutunlari = self.kimlik_sutunlari(tablo)
+        sql = f"SELECT {', '.join(kimlik_sutunlari)}, * FROM {tirnakla(tablo)}"
         sql += self.arama_kosulu(tablo, aranan)
         sql += " LIMIT :boyut OFFSET :atla"
         degerler = {
@@ -85,7 +100,9 @@ class Veritabani:
             "boyut": SAYFA_BOYU,
             "atla": sayfa * SAYFA_BOYU,
         }
-        return self.baglanti.execute(sql, degerler).fetchall()
+        satirlar = self.baglanti.execute(sql, degerler).fetchall()
+        sinir = len(kimlik_sutunlari)
+        return [(satir[:sinir], satir[sinir:]) for satir in satirlar]
 
     def yazilabilir_sutunlar(self, tablo):
         return self.baglanti.execute(
@@ -102,3 +119,16 @@ class Veritabani:
         else:
             sql += " DEFAULT VALUES"
         self.baglanti.execute(sql, list(degerler.values()))
+
+    def kimlik_kosulu(self, tablo):
+        kosullar = [f"{sutun} = ?" for sutun in self.kimlik_sutunlari(tablo)]
+        return " WHERE " + " AND ".join(kosullar)
+
+    def satir_guncelle(self, tablo, kimlik, degerler):
+        atamalar = ", ".join(f"{tirnakla(sutun)} = ?" for sutun in degerler)
+        sql = f"UPDATE {tirnakla(tablo)} SET {atamalar}" + self.kimlik_kosulu(tablo)
+        self.baglanti.execute(sql, [*degerler.values(), *kimlik])
+
+    def satir_sil(self, tablo, kimlik):
+        sql = f"DELETE FROM {tirnakla(tablo)}" + self.kimlik_kosulu(tablo)
+        self.baglanti.execute(sql, kimlik)

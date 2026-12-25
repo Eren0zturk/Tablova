@@ -28,7 +28,11 @@ class VeriEkrani:
         self.tablo_adi = None
         self.aranan = ""
         self.sayfa = 0
-        self.satir_formu = SatirFormu(page, veritabani, self.satir_eklendi)
+        self.sutun_adlari = []
+        self.satirlar = []
+        self.satir_formu = SatirFormu(
+            page, veritabani, self.satir_eklendi, self.satir_degisti
+        )
         self.arama_kutusu = ft.TextField(
             label="Tabloda ara",
             expand=True,
@@ -63,6 +67,7 @@ class VeriEkrani:
                 self.tablo_yeri,
                 ft.Row(
                     controls=[
+                        ft.Text("Düzenlemek veya silmek için satıra tıkla.", color="grey"),
                         self.onceki_dugmesi,
                         self.sayfa_bilgisi,
                         self.sonraki_dugmesi,
@@ -80,14 +85,19 @@ class VeriEkrani:
     def sayfayi_goster(self, tablo_adi, aranan, sayfa, sona_kaydir=False):
         sutunlar = self.veritabani.sutunlari_getir(tablo_adi)
         toplam = self.veritabani.satir_sayisi(tablo_adi, aranan)
+        son_sayfa = max(toplam - 1, 0) // SAYFA_BOYU
+        sayfa = min(sayfa, son_sayfa)
         satirlar = self.veritabani.satirlari_getir(tablo_adi, aranan, sayfa)
         self.tablo_adi = tablo_adi
         self.aranan = aranan
         self.sayfa = sayfa
+        self.sutun_adlari = [sutun[0] for sutun in sutunlar]
+        self.satirlar = satirlar
         self.tablo_yeri.content = tablo_olustur(
-            [sutun[0] for sutun in sutunlar],
-            [[hucre_yaz(deger) for deger in satir] for satir in satirlar],
+            self.sutun_adlari,
+            [[hucre_yaz(deger) for deger in satir] for kimlik, satir in satirlar],
             sona_kaydir,
+            self.satira_tiklandi,
         )
         ilk = sayfa * SAYFA_BOYU + 1
         son = sayfa * SAYFA_BOYU + len(satirlar)
@@ -114,12 +124,20 @@ class VeriEkrani:
         self.sayfayi_degistir("", 0)
 
     def satir_ekle_tiklandi(self, e):
-        self.satir_formu.ac(self.tablo_adi)
+        self.satir_formu.yeni_satir(self.tablo_adi)
+
+    def satira_tiklandi(self, e):
+        kimlik, satir = self.satirlar[e.control.data]
+        eski_degerler = dict(zip(self.sutun_adlari, satir))
+        self.satir_formu.satiri_duzenle(self.tablo_adi, kimlik, eski_degerler)
+
+    def satir_degisti(self):
+        self.sayfayi_degistir(self.aranan, self.sayfa)
 
     def satir_eklendi(self):
         self.arama_kutusu.value = ""
         toplam = self.veritabani.satir_sayisi(self.tablo_adi, "")
-        self.sayfayi_degistir("", (toplam - 1) // SAYFA_BOYU, sona_kaydir=True)
+        self.sayfayi_degistir("", toplam // SAYFA_BOYU, sona_kaydir=True)
 
     def onceki_tiklandi(self, e):
         self.sayfayi_degistir(self.aranan, self.sayfa - 1)
