@@ -2,6 +2,7 @@ import os
 
 import flet as ft
 
+from ekranlar.sql_ekrani import SqlEkrani
 from ekranlar.tablo_formu import TabloFormu
 from ekranlar.veri_ekrani import VeriEkrani
 from ekranlar.yan_menu import YanMenu
@@ -67,6 +68,8 @@ def main(page):
     )
 
     def dosya_degisti():
+        sql_ekrani.govde.visible = False
+        sql_ekrani.sonucu_temizle()
         sekmeler.visible = False
         tablo_sil_dugmesi.visible = False
         if veritabani.tablolari_getir():
@@ -78,6 +81,7 @@ def main(page):
         veri_ekrani.tablo_goster(tablo)
         yapi_ekrani.sutunlari_goster(veritabani.sutunlari_getir(tablo))
         baslik.value = tablo
+        sql_ekrani.govde.visible = False
         sekmeler.visible = True
         tablo_sil_dugmesi.visible = True
 
@@ -90,9 +94,24 @@ def main(page):
         dosya_degisti()
         page.update()
 
+    def sql_ac():
+        baslik.value = "SQL çalıştır"
+        sekmeler.visible = False
+        tablo_sil_dugmesi.visible = False
+        sql_ekrani.govde.visible = True
+
+    def sql_calisti():
+        yan_menu.tablolari_goster()
+
+    sql_ekrani = SqlEkrani(page, veritabani, sql_calisti)
     tablo_formu = TabloFormu(page, veritabani, tablo_olusturuldu, tablo_silindi)
     yan_menu = YanMenu(
-        page, veritabani, dosya_degisti, tablo_secildi, tablo_formu.yeni_tablo
+        page,
+        veritabani,
+        dosya_degisti,
+        tablo_secildi,
+        tablo_formu.yeni_tablo,
+        sql_ac,
     )
 
     page.add(
@@ -104,6 +123,7 @@ def main(page):
                         controls=[
                             ft.Row(controls=[baslik, tablo_sil_dugmesi]),
                             sekmeler,
+                            sql_ekrani.govde,
                         ]
                     ),
                     padding=30,

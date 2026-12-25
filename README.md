@@ -18,6 +18,7 @@ python main.py
 - **Yeni oluştur:** Önce klasörü, sonra dosya adını sorar. Var olan bir dosyanın üzerine yazmaz.
 - **Yeni tablo:** Tablonun adını ve sütunlarını sorar, tabloyu oluşturur.
 - **Tabloyu sil:** Onay aldıktan sonra seçilen tabloyu siler.
+- **SQL çalıştır:** Yazılan komutları çalıştırır, sonucu veya hatayı gösterir. Birden çok komuttan biri hata verirse hiçbiri uygulanmaz.
 - **Veriler sekmesi:** Soldan seçilen tablonun satırlarını 50'şer gösterir ve bütün sütunlarda arama yapar.
 - **Satır ekle:** Seçilen tabloya yeni satır ekler.
 - **Satıra tıklama:** Satırı düzenleme ve silme formunu açar.
@@ -34,6 +35,7 @@ python main.py
 | `ekranlar/veri_ekrani.py` | Satırları sayfa sayfa gösterir, arama yapar |
 | `ekranlar/tablo.py` | Başlığı sabit duran tabloyu çizer |
 | `ekranlar/tablo_formu.py` | Tablo oluşturma formu ve silme onayı |
+| `ekranlar/sql_ekrani.py` | SQL yazma ve sonuç ekranı |
 | `ekranlar/satir_formu.py` | Satır ekleme, düzenleme ve silme formu |
 | `ekranlar/mesaj.py` | Bilgi ve hata mesajlarını gösterir |
 | `ekranlar/yapi_ekrani.py` | Sütunları gösterir |
@@ -45,6 +47,6 @@ python main.py
 - [x] Tabloları ve sütunları gösterme
 - [x] Verileri görme, arama, ekleme, düzenleme, silme
 - [x] Tablo oluşturma ve silme
-- [ ] SQL çalıştırma ve hatayı gösterme
+- [x] SQL çalıştırma ve hatayı gösterme
 - [ ] Değişiklikleri kaydetme veya geri alma
 - [ ] CSV içe ve dışa aktarma

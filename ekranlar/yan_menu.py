@@ -11,12 +11,15 @@ YASAK_HARFLER = '\\/:*?"<>|'
 
 
 class YanMenu:
-    def __init__(self, page, veritabani, dosya_degisti, tablo_secildi, yeni_tablo):
+    def __init__(
+        self, page, veritabani, dosya_degisti, tablo_secildi, yeni_tablo, sql_ac
+    ):
         self.page = page
         self.veritabani = veritabani
         self.dosya_degisti = dosya_degisti
         self.tablo_secildi = tablo_secildi
         self.yeni_tablo = yeni_tablo
+        self.sql_ac = sql_ac
         self.dosya_secici = ft.FilePicker()
         self.dosya_adi = ft.Text("Açık dosya yok", color=KREM)
         self.tablo_listesi = ft.ListView(expand=True, spacing=5)
@@ -42,6 +45,15 @@ class YanMenu:
             style=ft.ButtonStyle(color=KREM),
             visible=False,
             on_click=self.yeni_tablo_tiklandi,
+        )
+        self.sql_dugmesi = ft.Button(
+            "SQL çalıştır",
+            icon=ft.Icons.CODE,
+            width=200,
+            bgcolor=KREM,
+            color=YESIL,
+            visible=False,
+            on_click=self.sql_tiklandi,
         )
         self.klasor = None
         self.ad_kutusu = ft.TextField(
@@ -86,6 +98,7 @@ class YanMenu:
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     ),
                     self.tablo_listesi,
+                    self.sql_dugmesi,
                 ],
                 spacing=15,
             ),
@@ -155,6 +168,7 @@ class YanMenu:
     def ekrani_yenile(self):
         self.dosya_adi.value = os.path.basename(self.veritabani.yol)
         self.yeni_tablo_dugmesi.visible = True
+        self.sql_dugmesi.visible = True
         self.tablolari_goster()
         self.dosya_degisti()
         self.page.update()
@@ -175,6 +189,11 @@ class YanMenu:
     def yeni_tablo_tiklandi(self, e):
         self.yeni_tablo()
 
+    def sql_tiklandi(self, e):
+        self.sql_ac()
+        self.secimi_goster(None)
+        self.page.update()
+
     def tabloya_tiklandi(self, e):
         self.tabloyu_sec(e.control.data)
 
@@ -184,8 +203,11 @@ class YanMenu:
         except sqlite3.Error as hata:
             hata_goster(self.page, f"Could not read table: {hata}")
             return
+        self.secimi_goster(tablo)
+        self.page.update()
+
+    def secimi_goster(self, tablo):
         for satir in self.tablo_listesi.controls:
             secili = satir.data == tablo
             satir.bgcolor = KREM if secili else None
             satir.content.color = YESIL if secili else KREM
-        self.page.update()

@@ -5,6 +5,18 @@ from renkler import KREM, YESIL
 HARF_GENISLIGI = 9
 BOSLUK = 36
 EN_GENIS_SUTUN = 400
+EN_UZUN_YAZI = 100
+
+
+def hucre_yaz(deger):
+    if deger is None:
+        return ft.Text("NULL", italic=True, color="grey")
+    if isinstance(deger, bytes):
+        return ft.Text(f"BLOB ({len(deger)} bayt)", italic=True, color="grey")
+    metin = str(deger).replace("\n", " ")
+    if len(metin) > EN_UZUN_YAZI:
+        metin = metin[:EN_UZUN_YAZI] + "..."
+    return ft.Text(metin)
 
 
 def genislik_bul(yazilar):

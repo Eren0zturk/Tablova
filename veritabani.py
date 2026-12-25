@@ -2,6 +2,7 @@ import os
 import sqlite3
 
 SAYFA_BOYU = 50
+SONUC_SINIRI = 500
 
 
 def sadelestir(metin):
@@ -16,6 +17,25 @@ def iceriyor(deger, aranan):
 
 def tirnakla(ad):
     return '"' + ad.replace('"', '""') + '"'
+
+
+def komutlara_ayir(sql):
+    komutlar = []
+    komut = ""
+    for harf in sql:
+        komut += harf
+        if harf == ";" and sqlite3.complete_statement(komut):
+            komutlar.append(komut)
+            komut = ""
+    if komut.strip():
+        komutlar.append(komut)
+    return komutlar
+
+
+def islem_komutunu_engelle(tur, *bilgiler):
+    if tur in (sqlite3.SQLITE_TRANSACTION, sqlite3.SQLITE_SAVEPOINT):
+        return sqlite3.SQLITE_DENY
+    return sqlite3.SQLITE_OK
 
 
 class Veritabani:
@@ -51,6 +71,48 @@ class Veritabani:
         self.baglanti = None
         self.yol = None
 
+    def yaz(self, sql, degerler=()):
+        try:
+            self.baglanti.execute(sql, degerler)
+        finally:
+            self.islemi_surdur()
+
+    def islemi_surdur(self):
+        if not self.baglanti.in_transaction:
+            self.baglanti.execute("BEGIN")
+
+    def noktaya_don(self):
+        if self.baglanti.in_transaction:
+            self.baglanti.execute("ROLLBACK TO nokta")
+            self.baglanti.execute("RELEASE nokta")
+        self.islemi_surdur()
+
+    def sql_calistir(self, sql):
+        basliklar = []
+        satirlar = []
+        onceki_degisiklik = self.baglanti.total_changes
+        self.baglanti.execute("SAVEPOINT nokta")
+        self.baglanti.set_authorizer(islem_komutunu_engelle)
+        try:
+            for komut in komutlara_ayir(sql):
+                imlec = self.baglanti.execute(komut)
+                if imlec.description:
+                    basliklar = [sutun[0] for sutun in imlec.description]
+                    satirlar = imlec.fetchmany(SONUC_SINIRI + 1)
+                imlec.close()
+        except sqlite3.Error as hata:
+            self.baglanti.set_authorizer(None)
+            self.noktaya_don()
+            if str(hata) == "not authorized":
+                raise sqlite3.OperationalError(
+                    "transaction commands are not allowed here"
+                )
+            raise
+        self.baglanti.set_authorizer(None)
+        self.baglanti.execute("RELEASE nokta")
+        etkilenen = self.baglanti.total_changes - onceki_degisiklik
+        return basliklar, satirlar, etkilenen
+
     def tablolari_getir(self):
         satirlar = self.baglanti.execute(
             "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
@@ -75,12 +137,10 @@ class Veritabani:
                 anahtarlar.append(tirnakla(ad))
         if anahtarlar:
             tanimlar.append(f"PRIMARY KEY ({', '.join(anahtarlar)})")
-        self.baglanti.execute(
-            f"CREATE TABLE {tirnakla(tablo)} ({', '.join(tanimlar)})"
-        )
+        self.yaz(f"CREATE TABLE {tirnakla(tablo)} ({', '.join(tanimlar)})")
 
     def tablo_sil(self, tablo):
-        self.baglanti.execute(f"DROP TABLE {tirnakla(tablo)}")
+        self.yaz(f"DROP TABLE {tirnakla(tablo)}")
 
     def arama_kosulu(self, tablo, aranan):
         if not aranan:
@@ -137,7 +197,7 @@ class Veritabani:
             sql += f" ({sutunlar}) VALUES ({isaretler})"
         else:
             sql += " DEFAULT VALUES"
-        self.baglanti.execute(sql, list(degerler.values()))
+        self.yaz(sql, list(degerler.values()))
 
     def kimlik_kosulu(self, tablo):
         kosullar = [f"{sutun} = ?" for sutun in self.kimlik_sutunlari(tablo)]
@@ -146,8 +206,8 @@ class Veritabani:
     def satir_guncelle(self, tablo, kimlik, degerler):
         atamalar = ", ".join(f"{tirnakla(sutun)} = ?" for sutun in degerler)
         sql = f"UPDATE {tirnakla(tablo)} SET {atamalar}" + self.kimlik_kosulu(tablo)
-        self.baglanti.execute(sql, [*degerler.values(), *kimlik])
+        self.yaz(sql, [*degerler.values(), *kimlik])
 
     def satir_sil(self, tablo, kimlik):
         sql = f"DELETE FROM {tirnakla(tablo)}" + self.kimlik_kosulu(tablo)
-        self.baglanti.execute(sql, kimlik)
+        self.yaz(sql, kimlik)

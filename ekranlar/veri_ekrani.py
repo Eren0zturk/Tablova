@@ -4,21 +4,8 @@ import flet as ft
 
 from ekranlar.mesaj import hata_goster
 from ekranlar.satir_formu import SatirFormu
-from ekranlar.tablo import tablo_olustur
+from ekranlar.tablo import hucre_yaz, tablo_olustur
 from veritabani import SAYFA_BOYU
-
-EN_UZUN_YAZI = 100
-
-
-def hucre_yaz(deger):
-    if deger is None:
-        return ft.Text("NULL", italic=True, color="grey")
-    if isinstance(deger, bytes):
-        return ft.Text(f"BLOB ({len(deger)} bayt)", italic=True, color="grey")
-    metin = str(deger).replace("\n", " ")
-    if len(metin) > EN_UZUN_YAZI:
-        metin = metin[:EN_UZUN_YAZI] + "..."
-    return ft.Text(metin)
 
 
 class VeriEkrani:
