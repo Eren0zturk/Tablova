@@ -30,10 +30,10 @@ class YanMenu:
         self.yeni_tablo = yeni_tablo
         self.sql_ac = sql_ac
         self.dosya_secici = ft.FilePicker()
-        self.dosya_adi = ft.Text("Açık dosya yok", color=KREM)
+        self.dosya_adi = ft.Text("No open file", color=KREM)
         self.tablo_listesi = ft.ListView(expand=True, spacing=5)
         self.ac_dugmesi = ft.Button(
-            "Dosya aç",
+            "Open file",
             icon=ft.Icons.FOLDER_OPEN,
             width=200,
             bgcolor=KREM,
@@ -41,7 +41,7 @@ class YanMenu:
             on_click=self.ac_tiklandi,
         )
         self.olustur_dugmesi = ft.Button(
-            "Yeni oluştur",
+            "Create new",
             icon=ft.Icons.ADD,
             width=200,
             bgcolor=KREM,
@@ -49,14 +49,14 @@ class YanMenu:
             on_click=self.olustur_tiklandi,
         )
         self.yeni_tablo_dugmesi = ft.TextButton(
-            "Yeni tablo",
+            "New table",
             icon=ft.Icons.ADD,
             style=ft.ButtonStyle(color=KREM),
             visible=False,
             on_click=self.yeni_tablo_tiklandi,
         )
         self.sql_dugmesi = ft.Button(
-            "SQL çalıştır",
+            "Run SQL",
             icon=ft.Icons.CODE,
             width=200,
             bgcolor=KREM,
@@ -65,7 +65,7 @@ class YanMenu:
             on_click=self.sql_tiklandi,
         )
         self.csv_dugmesi = ft.Button(
-            "CSV içe aktar",
+            "Import CSV",
             icon=ft.Icons.UPLOAD_FILE,
             width=200,
             bgcolor=KREM,
@@ -75,17 +75,17 @@ class YanMenu:
         )
         self.klasor = None
         self.ad_kutusu = ft.TextField(
-            label="Dosya adı",
+            label="File name",
             autofocus=True,
             on_submit=self.ad_onaylandi,
         )
         self.ad_penceresi = ft.AlertDialog(
             modal=True,
-            title="Yeni veritabanı",
+            title="New database",
             content=self.ad_kutusu,
             actions=[
-                ft.TextButton("Vazgeç", on_click=self.vazgec_tiklandi),
-                ft.Button("Oluştur", on_click=self.ad_onaylandi),
+                ft.TextButton("Cancel", on_click=self.vazgec_tiklandi),
+                ft.Button("Create", on_click=self.ad_onaylandi),
             ],
         )
         self.govde = ft.Container(
@@ -111,7 +111,7 @@ class YanMenu:
                     kayit.govde,
                     ft.Row(
                         controls=[
-                            ft.Text("Tablolar", color=KREM, weight=ft.FontWeight.BOLD),
+                            ft.Text("Tables", color=KREM, weight=ft.FontWeight.BOLD),
                             self.yeni_tablo_dugmesi,
                         ],
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
@@ -136,7 +136,7 @@ class YanMenu:
         self.dugmeleri_ayarla(False)
         try:
             dosyalar = await self.dosya_secici.pick_files(
-                dialog_title="Veritabanı aç",
+                dialog_title="Open database",
                 file_type=ft.FilePickerFileType.CUSTOM,
                 allowed_extensions=UZANTILAR,
             )
@@ -160,12 +160,12 @@ class YanMenu:
         self.dugmeleri_ayarla(False)
         try:
             self.klasor = await self.dosya_secici.get_directory_path(
-                dialog_title="Yeni veritabanının klasörünü seç"
+                dialog_title="Select a folder for the new database"
             )
         finally:
             self.dugmeleri_ayarla(True)
         if self.klasor:
-            self.ad_kutusu.value = "yeni.db"
+            self.ad_kutusu.value = "new.db"
             self.ad_kutusu.error = None
             self.page.show_dialog(self.ad_penceresi)
 

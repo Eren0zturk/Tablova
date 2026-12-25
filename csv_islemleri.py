@@ -28,7 +28,7 @@ def csv_oku(yol):
         raise ValueError("file is empty")
     basliklar = []
     for sira, baslik in enumerate(satirlar[0], start=1):
-        basliklar.append(baslik.strip() or f"sutun_{sira}")
+        basliklar.append(baslik.strip() or f"column_{sira}")
     veriler = []
     for sira, satir in enumerate(satirlar[1:], start=2):
         if len(satir) > len(basliklar):

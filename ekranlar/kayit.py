@@ -14,7 +14,7 @@ class Kayit:
         self.devam = None
         self.pencere = ft.AlertDialog()
         self.kaydet_dugmesi = ft.Button(
-            "Kaydet",
+            "Save",
             icon=ft.Icons.SAVE,
             width=95,
             style=ft.ButtonStyle(padding=0),
@@ -23,7 +23,7 @@ class Kayit:
             on_click=self.kaydet_tiklandi,
         )
         self.geri_al_dugmesi = ft.Button(
-            "Geri al",
+            "Undo",
             icon=ft.Icons.UNDO,
             width=95,
             style=ft.ButtonStyle(padding=0),
@@ -54,7 +54,7 @@ class Kayit:
 
     def kaydet_tiklandi(self, e):
         if self.veritabani.degisti and self.kaydet():
-            bilgi_goster(self.page, "Değişiklikler kaydedildi")
+            bilgi_goster(self.page, "Changes saved")
 
     def pencere_ac(self, baslik, aciklama, dugmeler):
         if self.pencere.open:
@@ -63,7 +63,7 @@ class Kayit:
             modal=True,
             title=baslik,
             content=ft.Text(aciklama),
-            actions=[ft.TextButton("Vazgeç", on_click=self.vazgec_tiklandi), *dugmeler],
+            actions=[ft.TextButton("Cancel", on_click=self.vazgec_tiklandi), *dugmeler],
         )
         self.page.show_dialog(self.pencere)
 
@@ -76,11 +76,11 @@ class Kayit:
 
     def geri_al_tiklandi(self, e):
         self.pencere_ac(
-            "Değişiklikler geri alınsın mı?",
-            "Son kayıttan sonra yaptığın bütün değişiklikler silinecek.",
+            "Undo changes?",
+            "All changes made since the last save will be lost.",
             [
                 ft.Button(
-                    "Evet, geri al",
+                    "Yes, undo",
                     bgcolor=KIRMIZI,
                     color="white",
                     on_click=self.geri_alma_onaylandi,
@@ -98,7 +98,7 @@ class Kayit:
             hata_goster(self.page, f"Could not undo changes: {hata}")
             return
         self.geri_alindi()
-        bilgi_goster(self.page, "Değişiklikler geri alındı")
+        bilgi_goster(self.page, "Changes undone")
 
     async def kaydetmeyi_sor(self, devam):
         if not self.veritabani.degisti:
@@ -106,15 +106,15 @@ class Kayit:
             return
         self.devam = devam
         self.pencere_ac(
-            "Kaydedilmemiş değişiklikler var",
-            "Kaydetmeden devam edersen değişikliklerin kaybolur.",
+            "Unsaved changes",
+            "If you continue without saving, your changes will be lost.",
             [
                 ft.TextButton(
-                    "Kaydetmeden devam et",
+                    "Continue without saving",
                     style=ft.ButtonStyle(color=KIRMIZI),
                     on_click=self.kaydetmeden_devam_tiklandi,
                 ),
-                ft.Button("Kaydet", on_click=self.kaydet_ve_devam_tiklandi),
+                ft.Button("Save", on_click=self.kaydet_ve_devam_tiklandi),
             ],
         )
 

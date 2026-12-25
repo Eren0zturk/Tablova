@@ -10,7 +10,7 @@ def metne_cevir(deger):
     if deger is None:
         return ""
     if isinstance(deger, bytes):
-        return f"BLOB ({len(deger)} bayt)"
+        return f"BLOB ({len(deger)} bytes)"
     return str(deger)
 
 
@@ -33,11 +33,11 @@ class SatirFormu:
             tablo_adi,
             None,
             {},
-            "Yeni satır",
-            "Boş bıraktığın alanlara varsayılan değer veya NULL yazılır.",
+            "New row",
+            "Empty fields will be set to their default value or NULL.",
             [
-                ft.TextButton("Vazgeç", on_click=self.vazgec_tiklandi),
-                ft.Button("Ekle", on_click=self.ekle_tiklandi),
+                ft.TextButton("Cancel", on_click=self.vazgec_tiklandi),
+                ft.Button("Add", on_click=self.ekle_tiklandi),
             ],
         )
 
@@ -46,16 +46,16 @@ class SatirFormu:
             tablo_adi,
             kimlik,
             eski_degerler,
-            "Satırı düzenle",
-            "İçini sildiğin alanlara NULL yazılır.",
+            "Edit row",
+            "Fields you clear will be set to NULL.",
             [
                 ft.TextButton(
-                    "Sil",
+                    "Delete",
                     style=ft.ButtonStyle(color=KIRMIZI),
                     on_click=self.sil_tiklandi,
                 ),
-                ft.TextButton("Vazgeç", on_click=self.vazgec_tiklandi),
-                ft.Button("Güncelle", on_click=self.guncelle_tiklandi),
+                ft.TextButton("Cancel", on_click=self.vazgec_tiklandi),
+                ft.Button("Update", on_click=self.guncelle_tiklandi),
             ],
         )
 
@@ -107,7 +107,7 @@ class SatirFormu:
             return
         self.kapat(self.pencere)
         self.satir_eklendi()
-        bilgi_goster(self.page, "Satır eklendi")
+        bilgi_goster(self.page, "Row added")
 
     def guncelle_tiklandi(self, e):
         if not self.pencere.open:
@@ -126,19 +126,19 @@ class SatirFormu:
             return
         self.kapat(self.pencere)
         self.satir_degisti()
-        bilgi_goster(self.page, "Satır güncellendi")
+        bilgi_goster(self.page, "Row updated")
 
     def sil_tiklandi(self, e):
         if self.silme_penceresi.open:
             return
         self.silme_penceresi = ft.AlertDialog(
             modal=True,
-            title="Satır silinsin mi?",
-            content=ft.Text(f"{self.tablo_adi} tablosundan bu satır silinecek."),
+            title="Delete row?",
+            content=ft.Text(f"This row will be deleted from the {self.tablo_adi} table."),
             actions=[
-                ft.TextButton("Vazgeç", on_click=self.silmeden_vazgecildi),
+                ft.TextButton("Cancel", on_click=self.silmeden_vazgecildi),
                 ft.Button(
-                    "Evet, sil",
+                    "Yes, delete",
                     bgcolor=KIRMIZI,
                     color="white",
                     on_click=self.silme_onaylandi,
@@ -158,7 +158,7 @@ class SatirFormu:
             return
         self.kapat(self.pencere)
         self.satir_degisti()
-        bilgi_goster(self.page, "Satır silindi")
+        bilgi_goster(self.page, "Row deleted")
 
     def silmeden_vazgecildi(self, e):
         self.kapat(self.silme_penceresi)

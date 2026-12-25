@@ -29,7 +29,7 @@ def main(page):
     veri_ekrani = VeriEkrani(page, veritabani)
     yapi_ekrani = YapiEkrani()
     baslik = ft.Text(
-        "Başlamak için bir veritabanı aç veya yeni oluştur.",
+        "Open a database or create a new one to get started.",
         size=22,
         weight=ft.FontWeight.BOLD,
         color=YESIL,
@@ -51,7 +51,7 @@ def main(page):
         visible=False,
         content=ft.Column(
             controls=[
-                ft.TabBar(tabs=[ft.Tab(label="Veriler"), ft.Tab(label="Yapı")]),
+                ft.TabBar(tabs=[ft.Tab(label="Data"), ft.Tab(label="Structure")]),
                 veri_ekrani.govde,
                 yapi_ekrani.govde,
             ],
@@ -62,7 +62,7 @@ def main(page):
         tablo_formu.silmeyi_sor(baslik.value)
 
     tablo_sil_dugmesi = ft.TextButton(
-        "Tabloyu sil",
+        "Delete table",
         icon=ft.Icons.DELETE_OUTLINE,
         style=ft.ButtonStyle(color=KIRMIZI),
         on_click=tablo_sil_tiklandi,
@@ -72,7 +72,7 @@ def main(page):
         await csv_ekrani.disa_aktar(baslik.value)
 
     csv_ver_dugmesi = ft.TextButton(
-        "CSV dışa aktar",
+        "Export CSV",
         icon=ft.Icons.DOWNLOAD,
         on_click=csv_ver_tiklandi,
     )
@@ -87,9 +87,9 @@ def main(page):
         sekmeler.visible = False
         tablo_dugmeleri.visible = False
         if veritabani.tablolari_getir():
-            baslik.value = "Verilerini görmek için soldan bir tablo seç."
+            baslik.value = "Select a table on the left to see its data."
         else:
-            baslik.value = "Bu veritabanında henüz tablo yok."
+            baslik.value = "This database has no tables yet."
 
     def tablo_secildi(tablo):
         veri_ekrani.tablo_goster(tablo)
@@ -109,7 +109,7 @@ def main(page):
         page.update()
 
     def sql_ac():
-        baslik.value = "SQL çalıştır"
+        baslik.value = "Run SQL"
         sekmeler.visible = False
         tablo_dugmeleri.visible = False
         sql_ekrani.govde.visible = True

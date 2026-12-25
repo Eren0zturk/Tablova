@@ -13,10 +13,10 @@ class YapiEkrani:
             satirlar.append(
                 [
                     ft.Text(ad),
-                    ft.Text(tur or "Belirtilmemiş"),
-                    ft.Text("Evet" if anahtar else ""),
+                    ft.Text(tur or "Not specified"),
+                    ft.Text("Yes" if anahtar else ""),
                 ]
             )
         self.govde.content = tablo_olustur(
-            ["Sütun adı", "Türü", "Birincil anahtar"], satirlar
+            ["Column name", "Type", "Primary key"], satirlar
         )

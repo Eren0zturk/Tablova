@@ -13,7 +13,7 @@ class SqlEkrani:
         self.veritabani = veritabani
         self.sql_calisti = sql_calisti
         self.sql_kutusu = ft.TextField(
-            label="SQL komutu",
+            label="SQL command",
             hint_text="SELECT * FROM tablo_adi;",
             multiline=True,
             min_lines=5,
@@ -27,7 +27,7 @@ class SqlEkrani:
                 ft.Row(
                     controls=[
                         ft.Button(
-                            "Çalıştır",
+                            "Run",
                             icon=ft.Icons.PLAY_ARROW,
                             on_click=self.calistir_tiklandi,
                         ),
@@ -65,16 +65,16 @@ class SqlEkrani:
         if basliklar:
             self.sonucu_goster(basliklar, satirlar)
         else:
-            self.mesaji_yaz(f"Çalıştırıldı. {etkilenen} satır etkilendi.", YESIL)
+            self.mesaji_yaz(f"Done. Rows affected: {etkilenen}", YESIL)
         self.sql_calisti()
         self.page.update()
 
     def sonucu_goster(self, basliklar, satirlar):
         if len(satirlar) > SONUC_SINIRI:
             satirlar = satirlar[:SONUC_SINIRI]
-            self.mesaji_yaz(f"İlk {SONUC_SINIRI} satır gösteriliyor.", YESIL)
+            self.mesaji_yaz(f"Showing the first {SONUC_SINIRI} rows.", YESIL)
         else:
-            self.mesaji_yaz(f"{len(satirlar)} satır bulundu.", YESIL)
+            self.mesaji_yaz(f"Rows found: {len(satirlar)}", YESIL)
         self.sonuc_yeri.content = tablo_olustur(
             basliklar,
             [[hucre_yaz(deger) for deger in satir] for satir in satirlar],

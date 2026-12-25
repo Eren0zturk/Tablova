@@ -30,7 +30,7 @@ class CsvEkrani:
         self.secim_acik = True
         try:
             dosyalar = await self.dosya_secici.pick_files(
-                dialog_title="CSV dosyası seç",
+                dialog_title="Select a CSV file",
                 file_type=ft.FilePickerFileType.CUSTOM,
                 allowed_extensions=["csv", "txt"],
             )
@@ -46,15 +46,15 @@ class CsvEkrani:
             hata_goster(self.page, f"Could not read CSV file: {hata}")
             return
         tablo = os.path.splitext(os.path.basename(yol))[0]
-        self.ad_kutusu = ft.TextField(label="Tablo adı", value=tablo, autofocus=True)
+        self.ad_kutusu = ft.TextField(label="Table name", value=tablo, autofocus=True)
         aciklama = (
-            f"{len(self.satirlar)} satır ve {len(self.basliklar)} sütun bulundu. "
-            "Dosyanın ilk satırı sütun adı olacak."
+            f"Rows: {len(self.satirlar)}, columns: {len(self.basliklar)}. "
+            "The first line of the file will be used as column names."
         )
         self.pencere_ac(
-            "CSV içe aktar",
+            "Import CSV",
             [ft.Text(aciklama), self.ad_kutusu],
-            ft.Button("İçe aktar", on_click=self.ice_aktarma_onaylandi),
+            ft.Button("Import", on_click=self.ice_aktarma_onaylandi),
         )
 
     def ice_aktarma_onaylandi(self, e):
@@ -75,7 +75,7 @@ class CsvEkrani:
             return
         self.pencereyi_kapat()
         self.tablo_olusturuldu(tablo)
-        bilgi_goster(self.page, f"{len(self.satirlar)} satır içe aktarıldı")
+        bilgi_goster(self.page, f"Rows imported: {len(self.satirlar)}")
 
     async def disa_aktar(self, tablo):
         if self.secim_acik:
@@ -83,7 +83,7 @@ class CsvEkrani:
         self.secim_acik = True
         try:
             klasor = await self.dosya_secici.get_directory_path(
-                dialog_title="CSV dosyasının klasörünü seç"
+                dialog_title="Select a folder for the CSV file"
             )
         finally:
             self.secim_acik = False
@@ -97,21 +97,21 @@ class CsvEkrani:
         for harf in YASAK_HARFLER:
             dosya_adi = dosya_adi.replace(harf, "_")
         self.ad_kutusu = ft.TextField(
-            label="Dosya adı", value=dosya_adi + ".csv", autofocus=True
+            label="File name", value=dosya_adi + ".csv", autofocus=True
         )
         self.ayrac_kutusu = ft.Dropdown(
-            label="Ayraç",
+            label="Separator",
             value=";",
             width=400,
             options=[
-                ft.DropdownOption(key=";", text="Noktalı virgül (Türkçe Excel)"),
-                ft.DropdownOption(key=",", text="Virgül"),
+                ft.DropdownOption(key=";", text="Semicolon (Turkish Excel)"),
+                ft.DropdownOption(key=",", text="Comma"),
             ],
         )
         self.pencere_ac(
-            "CSV dışa aktar",
+            "Export CSV",
             [self.ad_kutusu, self.ayrac_kutusu],
-            ft.Button("Dışa aktar", on_click=self.disa_aktarma_onaylandi),
+            ft.Button("Export", on_click=self.disa_aktarma_onaylandi),
         )
 
     def disa_aktarma_onaylandi(self, e):
@@ -141,7 +141,7 @@ class CsvEkrani:
             self.ad_hatasi_goster(f"Could not export: {hata}")
             return
         self.pencereyi_kapat()
-        bilgi_goster(self.page, f"{len(satirlar)} satır {ad} dosyasına aktarıldı")
+        bilgi_goster(self.page, f"Rows exported to {ad}: {len(satirlar)}")
 
     def pencere_ac(self, baslik, alanlar, onay_dugmesi):
         self.pencere = ft.AlertDialog(
@@ -155,7 +155,7 @@ class CsvEkrani:
                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
             ),
             actions=[
-                ft.TextButton("Vazgeç", on_click=self.vazgec_tiklandi),
+                ft.TextButton("Cancel", on_click=self.vazgec_tiklandi),
                 onay_dugmesi,
             ],
         )

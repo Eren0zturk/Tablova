@@ -12,7 +12,7 @@ def hucre_yaz(deger):
     if deger is None:
         return ft.Text("NULL", italic=True, color="grey")
     if isinstance(deger, bytes):
-        return ft.Text(f"BLOB ({len(deger)} bayt)", italic=True, color="grey")
+        return ft.Text(f"BLOB ({len(deger)} bytes)", italic=True, color="grey")
     metin = str(deger).replace("\n", " ")
     if len(metin) > EN_UZUN_YAZI:
         metin = metin[:EN_UZUN_YAZI] + "..."

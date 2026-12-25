@@ -21,19 +21,19 @@ class VeriEkrani:
             page, veritabani, self.satir_eklendi, self.satir_degisti
         )
         self.arama_kutusu = ft.TextField(
-            label="Tabloda ara",
+            label="Search in table",
             expand=True,
             on_submit=self.ara_tiklandi,
         )
         self.tablo_yeri = ft.Container(expand=True)
         self.sayfa_bilgisi = ft.Text()
         self.onceki_dugmesi = ft.TextButton(
-            "Önceki",
+            "Previous",
             icon=ft.Icons.CHEVRON_LEFT,
             on_click=self.onceki_tiklandi,
         )
         self.sonraki_dugmesi = ft.TextButton(
-            "Sonraki",
+            "Next",
             icon=ft.Icons.CHEVRON_RIGHT,
             on_click=self.sonraki_tiklandi,
         )
@@ -42,10 +42,10 @@ class VeriEkrani:
                 ft.Row(
                     controls=[
                         self.arama_kutusu,
-                        ft.Button("Ara", on_click=self.ara_tiklandi),
-                        ft.TextButton("Temizle", on_click=self.temizle_tiklandi),
+                        ft.Button("Search", on_click=self.ara_tiklandi),
+                        ft.TextButton("Clear", on_click=self.temizle_tiklandi),
                         ft.Button(
-                            "Satır ekle",
+                            "Add row",
                             icon=ft.Icons.ADD,
                             on_click=self.satir_ekle_tiklandi,
                         ),
@@ -54,7 +54,7 @@ class VeriEkrani:
                 self.tablo_yeri,
                 ft.Row(
                     controls=[
-                        ft.Text("Düzenlemek veya silmek için satıra tıkla.", color="grey"),
+                        ft.Text("Click a row to edit or delete it.", color="grey"),
                         self.onceki_dugmesi,
                         self.sayfa_bilgisi,
                         self.sonraki_dugmesi,
@@ -89,9 +89,9 @@ class VeriEkrani:
         ilk = sayfa * SAYFA_BOYU + 1
         son = sayfa * SAYFA_BOYU + len(satirlar)
         if satirlar:
-            self.sayfa_bilgisi.value = f"{ilk} - {son} / {toplam} satır"
+            self.sayfa_bilgisi.value = f"Rows {ilk} - {son} of {toplam}"
         else:
-            self.sayfa_bilgisi.value = "Satır bulunamadı"
+            self.sayfa_bilgisi.value = "No rows found"
         self.onceki_dugmesi.disabled = sayfa == 0
         self.sonraki_dugmesi.disabled = son >= toplam
 
