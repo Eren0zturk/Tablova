@@ -20,6 +20,7 @@ class YanMenu:
         tablo_secildi,
         yeni_tablo,
         sql_ac,
+        csv_al,
     ):
         self.page = page
         self.veritabani = veritabani
@@ -62,6 +63,15 @@ class YanMenu:
             color=YESIL,
             visible=False,
             on_click=self.sql_tiklandi,
+        )
+        self.csv_dugmesi = ft.Button(
+            "CSV içe aktar",
+            icon=ft.Icons.UPLOAD_FILE,
+            width=200,
+            bgcolor=KREM,
+            color=YESIL,
+            visible=False,
+            on_click=csv_al,
         )
         self.klasor = None
         self.ad_kutusu = ft.TextField(
@@ -108,6 +118,7 @@ class YanMenu:
                     ),
                     self.tablo_listesi,
                     self.sql_dugmesi,
+                    self.csv_dugmesi,
                 ],
                 spacing=15,
             ),
@@ -184,6 +195,7 @@ class YanMenu:
         self.dosya_adi.value = os.path.basename(self.veritabani.yol)
         self.yeni_tablo_dugmesi.visible = True
         self.sql_dugmesi.visible = True
+        self.csv_dugmesi.visible = True
         self.tablolari_goster()
         self.dosya_degisti()
         self.page.update()

@@ -163,6 +163,24 @@ class Veritabani:
             tanimlar.append(f"PRIMARY KEY ({', '.join(anahtarlar)})")
         self.yaz(f"CREATE TABLE {tirnakla(tablo)} ({', '.join(tanimlar)})")
 
+    def tabloyu_doldur(self, tablo, sutunlar, satirlar):
+        onceki_durum = self.degisti
+        isaretler = ", ".join("?" for sutun in sutunlar)
+        self.baglanti.execute("SAVEPOINT nokta")
+        try:
+            self.tablo_olustur(tablo, sutunlar)
+            self.baglanti.executemany(
+                f"INSERT INTO {tirnakla(tablo)} VALUES ({isaretler})", satirlar
+            )
+        except sqlite3.Error:
+            self.noktaya_don()
+            self.degisikligi_ayarla(onceki_durum)
+            raise
+        self.baglanti.execute("RELEASE nokta")
+
+    def butun_satirlar(self, tablo):
+        return self.baglanti.execute(f"SELECT * FROM {tirnakla(tablo)}").fetchall()
+
     def tablo_sil(self, tablo):
         self.yaz(f"DROP TABLE {tirnakla(tablo)}")
 

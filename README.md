@@ -19,6 +19,8 @@ python main.py
 - **Yeni tablo:** Tablonun adını ve sütunlarını sorar, tabloyu oluşturur.
 - **Tabloyu sil:** Onay aldıktan sonra seçilen tabloyu siler.
 - **SQL çalıştır:** Yazılan komutları çalıştırır, sonucu veya hatayı gösterir. Birden çok komuttan biri hata verirse hiçbiri uygulanmaz.
+- **CSV içe aktar:** CSV dosyasından yeni bir tablo oluşturur. Dosyanın ilk satırı sütun adı olur.
+- **CSV dışa aktar:** Seçilen tabloyu CSV dosyasına yazar. Var olan bir dosyanın üzerine yazmaz.
 - **Veriler sekmesi:** Soldan seçilen tablonun satırlarını 50'şer gösterir ve bütün sütunlarda arama yapar.
 - **Satır ekle:** Seçilen tabloya yeni satır ekler.
 - **Satıra tıklama:** Satırı düzenleme ve silme formunu açar.
@@ -33,12 +35,14 @@ python main.py
 |---|---|
 | `main.py` | Uygulamayı başlatır, ekranları birleştirir |
 | `veritabani.py` | sqlite3 işlemleri |
+| `csv_islemleri.py` | CSV okuma ve yazma |
 | `ekranlar/yan_menu.py` | Dosya düğmeleri ve tablo listesi |
 | `ekranlar/veri_ekrani.py` | Satırları sayfa sayfa gösterir, arama yapar |
 | `ekranlar/tablo.py` | Başlığı sabit duran tabloyu çizer |
 | `ekranlar/tablo_formu.py` | Tablo oluşturma formu ve silme onayı |
 | `ekranlar/sql_ekrani.py` | SQL yazma ve sonuç ekranı |
 | `ekranlar/kayit.py` | Kaydet ve Geri al düğmeleri, kaydetme sorusu |
+| `ekranlar/csv_ekrani.py` | CSV aktarma pencereleri |
 | `ekranlar/satir_formu.py` | Satır ekleme, düzenleme ve silme formu |
 | `ekranlar/mesaj.py` | Bilgi ve hata mesajlarını gösterir |
 | `ekranlar/yapi_ekrani.py` | Sütunları gösterir |
@@ -52,4 +56,4 @@ python main.py
 - [x] Tablo oluşturma ve silme
 - [x] SQL çalıştırma ve hatayı gösterme
 - [x] Değişiklikleri kaydetme veya geri alma
-- [ ] CSV içe ve dışa aktarma
+- [x] CSV içe ve dışa aktarma

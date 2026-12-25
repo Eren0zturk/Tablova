@@ -1,0 +1,173 @@
+import csv
+import os
+import sqlite3
+
+import flet as ft
+
+from csv_islemleri import csv_oku, csv_yaz, tur_bul
+from ekranlar.mesaj import bilgi_goster, hata_goster
+from ekranlar.yan_menu import YASAK_HARFLER
+
+
+class CsvEkrani:
+    def __init__(self, page, veritabani, tablo_olusturuldu):
+        self.page = page
+        self.veritabani = veritabani
+        self.tablo_olusturuldu = tablo_olusturuldu
+        self.dosya_secici = ft.FilePicker()
+        self.secim_acik = False
+        self.basliklar = []
+        self.satirlar = []
+        self.tablo = None
+        self.klasor = None
+        self.ad_kutusu = ft.TextField()
+        self.ayrac_kutusu = ft.Dropdown()
+        self.pencere = ft.AlertDialog()
+
+    async def ice_aktar_tiklandi(self, e):
+        if self.secim_acik:
+            return
+        self.secim_acik = True
+        try:
+            dosyalar = await self.dosya_secici.pick_files(
+                dialog_title="CSV dosyası seç",
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["csv", "txt"],
+            )
+        finally:
+            self.secim_acik = False
+        if dosyalar:
+            self.dosyayi_oku(dosyalar[0].path)
+
+    def dosyayi_oku(self, yol):
+        try:
+            self.basliklar, self.satirlar = csv_oku(yol)
+        except (OSError, ValueError, csv.Error) as hata:
+            hata_goster(self.page, f"Could not read CSV file: {hata}")
+            return
+        tablo = os.path.splitext(os.path.basename(yol))[0]
+        self.ad_kutusu = ft.TextField(label="Tablo adı", value=tablo, autofocus=True)
+        aciklama = (
+            f"{len(self.satirlar)} satır ve {len(self.basliklar)} sütun bulundu. "
+            "Dosyanın ilk satırı sütun adı olacak."
+        )
+        self.pencere_ac(
+            "CSV içe aktar",
+            [ft.Text(aciklama), self.ad_kutusu],
+            ft.Button("İçe aktar", on_click=self.ice_aktarma_onaylandi),
+        )
+
+    def ice_aktarma_onaylandi(self, e):
+        if not self.pencere.open:
+            return
+        tablo = self.ad_kutusu.value.strip()
+        if not tablo:
+            self.ad_hatasi_goster("Enter a table name.")
+            return
+        sutunlar = []
+        for sira, baslik in enumerate(self.basliklar):
+            tur = tur_bul([satir[sira] for satir in self.satirlar])
+            sutunlar.append((baslik, tur, False, False))
+        try:
+            self.veritabani.tabloyu_doldur(tablo, sutunlar, self.satirlar)
+        except sqlite3.Error as hata:
+            self.ad_hatasi_goster(f"Could not import: {hata}")
+            return
+        self.pencereyi_kapat()
+        self.tablo_olusturuldu(tablo)
+        bilgi_goster(self.page, f"{len(self.satirlar)} satır içe aktarıldı")
+
+    async def disa_aktar(self, tablo):
+        if self.secim_acik:
+            return
+        self.secim_acik = True
+        try:
+            klasor = await self.dosya_secici.get_directory_path(
+                dialog_title="CSV dosyasının klasörünü seç"
+            )
+        finally:
+            self.secim_acik = False
+        if klasor:
+            self.disa_aktarma_penceresi(tablo, klasor)
+
+    def disa_aktarma_penceresi(self, tablo, klasor):
+        self.tablo = tablo
+        self.klasor = klasor
+        dosya_adi = tablo
+        for harf in YASAK_HARFLER:
+            dosya_adi = dosya_adi.replace(harf, "_")
+        self.ad_kutusu = ft.TextField(
+            label="Dosya adı", value=dosya_adi + ".csv", autofocus=True
+        )
+        self.ayrac_kutusu = ft.Dropdown(
+            label="Ayraç",
+            value=";",
+            width=400,
+            options=[
+                ft.DropdownOption(key=";", text="Noktalı virgül (Türkçe Excel)"),
+                ft.DropdownOption(key=",", text="Virgül"),
+            ],
+        )
+        self.pencere_ac(
+            "CSV dışa aktar",
+            [self.ad_kutusu, self.ayrac_kutusu],
+            ft.Button("Dışa aktar", on_click=self.disa_aktarma_onaylandi),
+        )
+
+    def disa_aktarma_onaylandi(self, e):
+        if not self.pencere.open:
+            return
+        ad = self.ad_kutusu.value.strip()
+        if not ad or any(harf in YASAK_HARFLER for harf in ad):
+            self.ad_hatasi_goster(f"Enter a valid name. Not allowed: {YASAK_HARFLER}")
+            return
+        if not ad.lower().endswith(".csv"):
+            ad = ad + ".csv"
+        try:
+            basliklar = [sutun[0] for sutun in self.veritabani.sutunlari_getir(self.tablo)]
+            satirlar = self.veritabani.butun_satirlar(self.tablo)
+            csv_yaz(
+                os.path.join(self.klasor, ad),
+                basliklar,
+                satirlar,
+                self.ayrac_kutusu.value,
+            )
+        except FileExistsError:
+            self.ad_hatasi_goster(
+                "A file with this name already exists. Enter another name."
+            )
+            return
+        except (OSError, ValueError, sqlite3.Error) as hata:
+            self.ad_hatasi_goster(f"Could not export: {hata}")
+            return
+        self.pencereyi_kapat()
+        bilgi_goster(self.page, f"{len(satirlar)} satır {ad} dosyasına aktarıldı")
+
+    def pencere_ac(self, baslik, alanlar, onay_dugmesi):
+        self.pencere = ft.AlertDialog(
+            modal=True,
+            title=baslik,
+            content=ft.Column(
+                controls=alanlar,
+                width=400,
+                tight=True,
+                spacing=20,
+                horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+            ),
+            actions=[
+                ft.TextButton("Vazgeç", on_click=self.vazgec_tiklandi),
+                onay_dugmesi,
+            ],
+        )
+        self.page.show_dialog(self.pencere)
+
+    def pencereyi_kapat(self):
+        self.pencere.open = False
+        self.page.update()
+
+    def vazgec_tiklandi(self, e):
+        self.pencereyi_kapat()
+
+    def ad_hatasi_goster(self, metin):
+        self.ad_kutusu.error = metin
+        self.page.update()

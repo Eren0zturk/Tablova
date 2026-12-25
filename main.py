@@ -2,6 +2,7 @@ import os
 
 import flet as ft
 
+from ekranlar.csv_ekrani import CsvEkrani
 from ekranlar.kayit import Kayit
 from ekranlar.sql_ekrani import SqlEkrani
 from ekranlar.tablo_formu import TabloFormu
@@ -64,15 +65,27 @@ def main(page):
         "Tabloyu sil",
         icon=ft.Icons.DELETE_OUTLINE,
         style=ft.ButtonStyle(color=KIRMIZI),
-        visible=False,
         on_click=tablo_sil_tiklandi,
+    )
+
+    async def csv_ver_tiklandi(e):
+        await csv_ekrani.disa_aktar(baslik.value)
+
+    csv_ver_dugmesi = ft.TextButton(
+        "CSV dışa aktar",
+        icon=ft.Icons.DOWNLOAD,
+        on_click=csv_ver_tiklandi,
+    )
+    tablo_dugmeleri = ft.Row(
+        controls=[csv_ver_dugmesi, tablo_sil_dugmesi],
+        visible=False,
     )
 
     def dosya_degisti():
         sql_ekrani.govde.visible = False
         sql_ekrani.sonucu_temizle()
         sekmeler.visible = False
-        tablo_sil_dugmesi.visible = False
+        tablo_dugmeleri.visible = False
         if veritabani.tablolari_getir():
             baslik.value = "Verilerini görmek için soldan bir tablo seç."
         else:
@@ -84,7 +97,7 @@ def main(page):
         baslik.value = tablo
         sql_ekrani.govde.visible = False
         sekmeler.visible = True
-        tablo_sil_dugmesi.visible = True
+        tablo_dugmeleri.visible = True
 
     def tablo_olusturuldu(tablo):
         yan_menu.tablolari_goster()
@@ -98,7 +111,7 @@ def main(page):
     def sql_ac():
         baslik.value = "SQL çalıştır"
         sekmeler.visible = False
-        tablo_sil_dugmesi.visible = False
+        tablo_dugmeleri.visible = False
         sql_ekrani.govde.visible = True
 
     def sql_calisti():
@@ -128,6 +141,7 @@ def main(page):
     veritabani.degisince = kayit.dugmeleri_ayarla
     sql_ekrani = SqlEkrani(page, veritabani, sql_calisti)
     tablo_formu = TabloFormu(page, veritabani, tablo_olusturuldu, tablo_silindi)
+    csv_ekrani = CsvEkrani(page, veritabani, tablo_olusturuldu)
     yan_menu = YanMenu(
         page,
         veritabani,
@@ -136,6 +150,7 @@ def main(page):
         tablo_secildi,
         tablo_formu.yeni_tablo,
         sql_ac,
+        csv_ekrani.ice_aktar_tiklandi,
     )
 
     page.add(
@@ -145,7 +160,7 @@ def main(page):
                 ft.Container(
                     content=ft.Column(
                         controls=[
-                            ft.Row(controls=[baslik, tablo_sil_dugmesi]),
+                            ft.Row(controls=[baslik, tablo_dugmeleri]),
                             sekmeler,
                             sql_ekrani.govde,
                         ]
