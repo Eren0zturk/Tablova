@@ -22,7 +22,9 @@ python main.py
 - **Veriler sekmesi:** Soldan seçilen tablonun satırlarını 50'şer gösterir ve bütün sütunlarda arama yapar.
 - **Satır ekle:** Seçilen tabloya yeni satır ekler.
 - **Satıra tıklama:** Satırı düzenleme ve silme formunu açar.
-- Kaydetme özelliği gelene kadar yapılan değişiklikler uygulama kapanınca kaybolur.
+- **Kaydet:** Son kayıttan sonra yapılan bütün değişiklikleri dosyaya yazar.
+- **Geri al:** Son kayıttan sonra yapılan bütün değişiklikleri siler.
+- Kaydedilmemiş değişiklik varken çıkmadan veya başka dosyaya geçmeden önce uygulama sorar.
 - **Yapı sekmesi:** Sütun adlarını, türlerini ve birincil anahtarı gösterir.
 
 ## Dosyalar
@@ -36,6 +38,7 @@ python main.py
 | `ekranlar/tablo.py` | Başlığı sabit duran tabloyu çizer |
 | `ekranlar/tablo_formu.py` | Tablo oluşturma formu ve silme onayı |
 | `ekranlar/sql_ekrani.py` | SQL yazma ve sonuç ekranı |
+| `ekranlar/kayit.py` | Kaydet ve Geri al düğmeleri, kaydetme sorusu |
 | `ekranlar/satir_formu.py` | Satır ekleme, düzenleme ve silme formu |
 | `ekranlar/mesaj.py` | Bilgi ve hata mesajlarını gösterir |
 | `ekranlar/yapi_ekrani.py` | Sütunları gösterir |
@@ -48,5 +51,5 @@ python main.py
 - [x] Verileri görme, arama, ekleme, düzenleme, silme
 - [x] Tablo oluşturma ve silme
 - [x] SQL çalıştırma ve hatayı gösterme
-- [ ] Değişiklikleri kaydetme veya geri alma
+- [x] Değişiklikleri kaydetme veya geri alma
 - [ ] CSV içe ve dışa aktarma

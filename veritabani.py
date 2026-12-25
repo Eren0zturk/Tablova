@@ -42,6 +42,8 @@ class Veritabani:
     def __init__(self):
         self.baglanti = None
         self.yol = None
+        self.degisti = False
+        self.degisince = None
 
     def ac(self, yol):
         if not os.path.isfile(yol):
@@ -64,6 +66,7 @@ class Veritabani:
         self.kapat()
         self.baglanti = yeni_baglanti
         self.yol = yol
+        self.degisikligi_ayarla(False)
 
     def kapat(self):
         if self.baglanti is not None:
@@ -74,12 +77,28 @@ class Veritabani:
     def yaz(self, sql, degerler=()):
         try:
             self.baglanti.execute(sql, degerler)
-        finally:
+        except sqlite3.Error:
             self.islemi_surdur()
+            raise
+        self.degisikligi_ayarla(True)
+
+    def degisikligi_ayarla(self, degisti):
+        self.degisti = degisti
+        if self.degisince is not None:
+            self.degisince()
+
+    def kaydet(self):
+        self.baglanti.commit()
+        self.degisikligi_ayarla(False)
+
+    def geri_al(self):
+        self.baglanti.rollback()
+        self.degisikligi_ayarla(False)
 
     def islemi_surdur(self):
         if not self.baglanti.in_transaction:
             self.baglanti.execute("BEGIN")
+            self.degisikligi_ayarla(False)
 
     def noktaya_don(self):
         if self.baglanti.in_transaction:
@@ -90,6 +109,7 @@ class Veritabani:
     def sql_calistir(self, sql):
         basliklar = []
         satirlar = []
+        yazildi = False
         onceki_degisiklik = self.baglanti.total_changes
         self.baglanti.execute("SAVEPOINT nokta")
         self.baglanti.set_authorizer(islem_komutunu_engelle)
@@ -99,6 +119,8 @@ class Veritabani:
                 if imlec.description:
                     basliklar = [sutun[0] for sutun in imlec.description]
                     satirlar = imlec.fetchmany(SONUC_SINIRI + 1)
+                else:
+                    yazildi = True
                 imlec.close()
         except sqlite3.Error as hata:
             self.baglanti.set_authorizer(None)
@@ -111,6 +133,8 @@ class Veritabani:
         self.baglanti.set_authorizer(None)
         self.baglanti.execute("RELEASE nokta")
         etkilenen = self.baglanti.total_changes - onceki_degisiklik
+        if yazildi or etkilenen:
+            self.degisikligi_ayarla(True)
         return basliklar, satirlar, etkilenen
 
     def tablolari_getir(self):

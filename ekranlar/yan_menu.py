@@ -12,10 +12,18 @@ YASAK_HARFLER = '\\/:*?"<>|'
 
 class YanMenu:
     def __init__(
-        self, page, veritabani, dosya_degisti, tablo_secildi, yeni_tablo, sql_ac
+        self,
+        page,
+        veritabani,
+        kayit,
+        dosya_degisti,
+        tablo_secildi,
+        yeni_tablo,
+        sql_ac,
     ):
         self.page = page
         self.veritabani = veritabani
+        self.kayit = kayit
         self.dosya_degisti = dosya_degisti
         self.tablo_secildi = tablo_secildi
         self.yeni_tablo = yeni_tablo
@@ -90,6 +98,7 @@ class YanMenu:
                     self.ac_dugmesi,
                     self.olustur_dugmesi,
                     self.dosya_adi,
+                    kayit.govde,
                     ft.Row(
                         controls=[
                             ft.Text("Tablolar", color=KREM, weight=ft.FontWeight.BOLD),
@@ -110,6 +119,9 @@ class YanMenu:
         self.page.update()
 
     async def ac_tiklandi(self, e):
+        await self.kayit.kaydetmeyi_sor(self.dosya_sec)
+
+    async def dosya_sec(self):
         self.dugmeleri_ayarla(False)
         try:
             dosyalar = await self.dosya_secici.pick_files(
@@ -131,6 +143,9 @@ class YanMenu:
         self.ekrani_yenile()
 
     async def olustur_tiklandi(self, e):
+        await self.kayit.kaydetmeyi_sor(self.klasor_sec)
+
+    async def klasor_sec(self):
         self.dugmeleri_ayarla(False)
         try:
             self.klasor = await self.dosya_secici.get_directory_path(

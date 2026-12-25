@@ -2,6 +2,7 @@ import os
 
 import flet as ft
 
+from ekranlar.kayit import Kayit
 from ekranlar.sql_ekrani import SqlEkrani
 from ekranlar.tablo_formu import TabloFormu
 from ekranlar.veri_ekrani import VeriEkrani
@@ -103,11 +104,34 @@ def main(page):
     def sql_calisti():
         yan_menu.tablolari_goster()
 
+    def geri_alindi():
+        yan_menu.tablolari_goster()
+        if sekmeler.visible and baslik.value in veritabani.tablolari_getir():
+            yan_menu.tabloyu_sec(baslik.value)
+        elif sql_ekrani.govde.visible:
+            sql_ekrani.sonucu_temizle()
+        else:
+            dosya_degisti()
+        page.update()
+
+    async def uygulamayi_kapat():
+        veritabani.kapat()
+        await page.window.destroy()
+
+    async def pencere_olayi(e):
+        if e.type == ft.WindowEventType.CLOSE:
+            await kayit.kaydetmeyi_sor(uygulamayi_kapat)
+
+    page.window.prevent_close = True
+    page.window.on_event = pencere_olayi
+    kayit = Kayit(page, veritabani, geri_alindi)
+    veritabani.degisince = kayit.dugmeleri_ayarla
     sql_ekrani = SqlEkrani(page, veritabani, sql_calisti)
     tablo_formu = TabloFormu(page, veritabani, tablo_olusturuldu, tablo_silindi)
     yan_menu = YanMenu(
         page,
         veritabani,
+        kayit,
         dosya_degisti,
         tablo_secildi,
         tablo_formu.yeni_tablo,
