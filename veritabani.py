@@ -13,8 +13,8 @@ class Veritabani:
         self.baglan(yol)
 
     def olustur(self, yol):
-        if os.path.exists(yol) and os.path.getsize(yol) > 0:
-            raise FileExistsError("Bu dosya zaten var ve boş değil. Başka bir ad seç.")
+        if os.path.exists(yol):
+            raise FileExistsError("Bu adda bir dosya zaten var. Başka bir ad yaz.")
         self.baglan(yol)
 
     def baglan(self, yol):
@@ -33,3 +33,15 @@ class Veritabani:
             self.baglanti.close()
         self.baglanti = None
         self.yol = None
+
+    def tablolari_getir(self):
+        satirlar = self.baglanti.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
+        ).fetchall()
+        return [satir[0] for satir in satirlar if not satir[0].startswith("sqlite_")]
+
+    def sutunlari_getir(self, tablo):
+        return self.baglanti.execute(
+            "SELECT name, type, pk FROM pragma_table_xinfo(?) WHERE hidden != 1",
+            (tablo,),
+        ).fetchall()

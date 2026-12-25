@@ -3,6 +3,7 @@ import os
 import flet as ft
 
 from ekranlar.yan_menu import YanMenu
+from ekranlar.yapi_ekrani import YapiEkrani
 from renkler import KREM, YESIL
 from veritabani import Veritabani
 
@@ -20,22 +21,24 @@ def main(page):
     page.padding = 0
 
     veritabani = Veritabani()
-    bilgi = ft.Text(
-        "Başlamak için bir veritabanı aç veya yeni oluştur.",
-        size=18,
-        color=YESIL,
-    )
+    yapi_ekrani = YapiEkrani()
 
     def dosya_degisti():
-        bilgi.value = f"Açık dosya: {veritabani.yol}"
+        if veritabani.tablolari_getir():
+            yapi_ekrani.mesaj_goster("Sütunlarını görmek için soldan bir tablo seç.")
+        else:
+            yapi_ekrani.mesaj_goster("Bu veritabanında henüz tablo yok.")
 
-    yan_menu = YanMenu(page, veritabani, dosya_degisti)
+    def tablo_secildi(tablo):
+        yapi_ekrani.sutunlari_goster(tablo, veritabani.sutunlari_getir(tablo))
+
+    yan_menu = YanMenu(page, veritabani, dosya_degisti, tablo_secildi)
 
     page.add(
         ft.Row(
             controls=[
                 yan_menu.govde,
-                ft.Container(content=bilgi, padding=30, expand=True),
+                ft.Container(content=yapi_ekrani.govde, padding=30, expand=True),
             ],
             expand=True,
             spacing=0,
