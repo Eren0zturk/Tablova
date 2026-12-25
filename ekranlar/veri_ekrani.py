@@ -3,6 +3,7 @@ import sqlite3
 import flet as ft
 
 from ekranlar.mesaj import hata_goster
+from ekranlar.satir_formu import SatirFormu
 from ekranlar.tablo import tablo_olustur
 from veritabani import SAYFA_BOYU
 
@@ -27,6 +28,7 @@ class VeriEkrani:
         self.tablo_adi = None
         self.aranan = ""
         self.sayfa = 0
+        self.satir_formu = SatirFormu(page, veritabani, self.satir_eklendi)
         self.arama_kutusu = ft.TextField(
             label="Tabloda ara",
             expand=True,
@@ -51,6 +53,11 @@ class VeriEkrani:
                         self.arama_kutusu,
                         ft.Button("Ara", on_click=self.ara_tiklandi),
                         ft.TextButton("Temizle", on_click=self.temizle_tiklandi),
+                        ft.Button(
+                            "Satır ekle",
+                            icon=ft.Icons.ADD,
+                            on_click=self.satir_ekle_tiklandi,
+                        ),
                     ]
                 ),
                 self.tablo_yeri,
@@ -70,7 +77,7 @@ class VeriEkrani:
         self.arama_kutusu.value = ""
         self.sayfayi_goster(tablo_adi, "", 0)
 
-    def sayfayi_goster(self, tablo_adi, aranan, sayfa):
+    def sayfayi_goster(self, tablo_adi, aranan, sayfa, sona_kaydir=False):
         sutunlar = self.veritabani.sutunlari_getir(tablo_adi)
         toplam = self.veritabani.satir_sayisi(tablo_adi, aranan)
         satirlar = self.veritabani.satirlari_getir(tablo_adi, aranan, sayfa)
@@ -80,6 +87,7 @@ class VeriEkrani:
         self.tablo_yeri.content = tablo_olustur(
             [sutun[0] for sutun in sutunlar],
             [[hucre_yaz(deger) for deger in satir] for satir in satirlar],
+            sona_kaydir,
         )
         ilk = sayfa * SAYFA_BOYU + 1
         son = sayfa * SAYFA_BOYU + len(satirlar)
@@ -90,11 +98,11 @@ class VeriEkrani:
         self.onceki_dugmesi.disabled = sayfa == 0
         self.sonraki_dugmesi.disabled = son >= toplam
 
-    def sayfayi_degistir(self, aranan, sayfa):
+    def sayfayi_degistir(self, aranan, sayfa, sona_kaydir=False):
         try:
-            self.sayfayi_goster(self.tablo_adi, aranan, sayfa)
+            self.sayfayi_goster(self.tablo_adi, aranan, sayfa, sona_kaydir)
         except sqlite3.Error as hata:
-            hata_goster(self.page, f"Veriler okunamadı: {hata}")
+            hata_goster(self.page, f"Could not read data: {hata}")
             return
         self.page.update()
 
@@ -104,6 +112,14 @@ class VeriEkrani:
     def temizle_tiklandi(self, e):
         self.arama_kutusu.value = ""
         self.sayfayi_degistir("", 0)
+
+    def satir_ekle_tiklandi(self, e):
+        self.satir_formu.ac(self.tablo_adi)
+
+    def satir_eklendi(self):
+        self.arama_kutusu.value = ""
+        toplam = self.veritabani.satir_sayisi(self.tablo_adi, "")
+        self.sayfayi_degistir("", (toplam - 1) // SAYFA_BOYU, sona_kaydir=True)
 
     def onceki_tiklandi(self, e):
         self.sayfayi_degistir(self.aranan, self.sayfa - 1)

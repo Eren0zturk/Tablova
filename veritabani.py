@@ -25,12 +25,12 @@ class Veritabani:
 
     def ac(self, yol):
         if not os.path.isfile(yol):
-            raise FileNotFoundError("Dosya bulunamadı.")
+            raise FileNotFoundError("File not found.")
         self.baglan(yol)
 
     def olustur(self, yol):
         if os.path.exists(yol):
-            raise FileExistsError("Bu adda bir dosya zaten var. Başka bir ad yaz.")
+            raise FileExistsError("A file with this name already exists. Enter another name.")
         self.baglan(yol)
 
     def baglan(self, yol):
@@ -86,3 +86,19 @@ class Veritabani:
             "atla": sayfa * SAYFA_BOYU,
         }
         return self.baglanti.execute(sql, degerler).fetchall()
+
+    def yazilabilir_sutunlar(self, tablo):
+        return self.baglanti.execute(
+            "SELECT name, type FROM pragma_table_xinfo(?) WHERE hidden = 0",
+            (tablo,),
+        ).fetchall()
+
+    def satir_ekle(self, tablo, degerler):
+        sql = f"INSERT INTO {tirnakla(tablo)}"
+        if degerler:
+            sutunlar = ", ".join(tirnakla(sutun) for sutun in degerler)
+            isaretler = ", ".join("?" for sutun in degerler)
+            sql += f" ({sutunlar}) VALUES ({isaretler})"
+        else:
+            sql += " DEFAULT VALUES"
+        self.baglanti.execute(sql, list(degerler.values()))

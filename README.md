@@ -17,6 +17,7 @@ python main.py
 - **Dosya aç:** Var olan bir SQLite dosyasını seçer.
 - **Yeni oluştur:** Önce klasörü, sonra dosya adını sorar. Var olan bir dosyanın üzerine yazmaz.
 - **Veriler sekmesi:** Soldan seçilen tablonun satırlarını 50'şer gösterir ve bütün sütunlarda arama yapar.
+- **Satır ekle:** Seçilen tabloya yeni satır ekler. Kaydetme özelliği gelene kadar eklenen satırlar uygulama kapanınca kaybolur.
 - **Yapı sekmesi:** Sütun adlarını, türlerini ve birincil anahtarı gösterir.
 
 ## Dosyalar
@@ -28,7 +29,8 @@ python main.py
 | `ekranlar/yan_menu.py` | Dosya düğmeleri ve tablo listesi |
 | `ekranlar/veri_ekrani.py` | Satırları sayfa sayfa gösterir, arama yapar |
 | `ekranlar/tablo.py` | Başlığı sabit duran tabloyu çizer |
-| `ekranlar/mesaj.py` | Hata mesajını gösterir |
+| `ekranlar/satir_formu.py` | Yeni satır formunu açar |
+| `ekranlar/mesaj.py` | Bilgi ve hata mesajlarını gösterir |
 | `ekranlar/yapi_ekrani.py` | Sütunları gösterir |
 | `renkler.py` | Uygulamanın renkleri |
 

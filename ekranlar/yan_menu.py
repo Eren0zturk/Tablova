@@ -99,7 +99,7 @@ class YanMenu:
         try:
             self.veritabani.ac(yol)
         except (OSError, sqlite3.Error) as hata:
-            hata_goster(self.page, f"Dosya açılamadı: {hata}")
+            hata_goster(self.page, f"Could not open file: {hata}")
             return
         self.ekrani_yenile()
 
@@ -119,7 +119,7 @@ class YanMenu:
     def ad_onaylandi(self, e):
         ad = self.ad_kutusu.value.strip()
         if not ad or any(harf in YASAK_HARFLER for harf in ad):
-            self.ad_hatasi_goster(f"Geçerli bir ad yaz. Kullanılamaz: {YASAK_HARFLER}")
+            self.ad_hatasi_goster(f"Enter a valid name. Not allowed: {YASAK_HARFLER}")
             return
         if not ad.lower().endswith(tuple("." + uzanti for uzanti in UZANTILAR)):
             ad = ad + ".db"
@@ -161,7 +161,7 @@ class YanMenu:
         try:
             self.tablo_secildi(e.control.data)
         except sqlite3.Error as hata:
-            hata_goster(self.page, f"Tablo okunamadı: {hata}")
+            hata_goster(self.page, f"Could not read table: {hata}")
             return
         for satir in self.tablo_listesi.controls:
             secili = satir.data == e.control.data

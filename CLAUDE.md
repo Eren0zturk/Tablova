@@ -14,6 +14,7 @@ Adı, simgesi ve tasarımı bize özgü olacak.
 
 - Kodda yorum satırı ve docstring olmasın.
 - Kod sade olsun, yeni başlayan biri anlayabilsin.
+- Hata mesajları İngilizce, uygulamadaki diğer yazılar Türkçe olsun.
 - Veritabanı işlemleri ile ekranlar ayrı dosyalarda olsun.
 - Her seferinde tek özellik yap, çalıştırıp test et, sonra dur.
 - Her özellikten sonra hangi dosyada ne yaptığını basit Türkçeyle anlat. Bu aşamada soru sorma.

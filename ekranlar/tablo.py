@@ -25,7 +25,7 @@ def satir_olustur(yazilar, genislikler, renk=None):
     )
 
 
-def tablo_olustur(basliklar, satirlar):
+def tablo_olustur(basliklar, satirlar, sona_kaydir=False):
     baslik_yazilari = [
         ft.Text(baslik, color=KREM, weight=ft.FontWeight.BOLD) for baslik in basliklar
     ]
@@ -38,6 +38,7 @@ def tablo_olustur(basliklar, satirlar):
             ft.ListView(
                 controls=[satir_olustur(satir, genislikler) for satir in satirlar],
                 expand=True,
+                auto_scroll=sona_kaydir,
             ),
         ],
         width=sum(genislikler),
