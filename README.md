@@ -12,10 +12,26 @@ pip install -r requirements.txt
 python main.py
 ```
 
+## Kullanım
+
+- **Dosya aç:** Var olan bir SQLite dosyasını seçer.
+- **Yeni oluştur:** Önce klasörü, sonra dosya adını sorar. Var olan bir dosyanın üzerine yazmaz.
+- **Tablolar:** Soldan bir tablo seçince sütun adları, türleri ve birincil anahtarı sağda görünür.
+
+## Dosyalar
+
+| Dosya | Görevi |
+|---|---|
+| `main.py` | Uygulamayı başlatır, ekranları birleştirir |
+| `veritabani.py` | sqlite3 işlemleri |
+| `ekranlar/yan_menu.py` | Dosya düğmeleri ve tablo listesi |
+| `ekranlar/yapi_ekrani.py` | Sütunları gösterir |
+| `renkler.py` | Uygulamanın renkleri |
+
 ## 1. aşama
 
 - [x] Veritabanı dosyası açma ve oluşturma
-- [ ] Tabloları ve sütunları gösterme
+- [x] Tabloları ve sütunları gösterme
 - [ ] Verileri görme, arama, ekleme, düzenleme, silme
 - [ ] Tablo oluşturma ve silme
 - [ ] SQL çalıştırma ve hatayı gösterme

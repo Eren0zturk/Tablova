@@ -16,7 +16,8 @@ Adı, simgesi ve tasarımı bize özgü olacak.
 - Kod sade olsun, yeni başlayan biri anlayabilsin.
 - Veritabanı işlemleri ile ekranlar ayrı dosyalarda olsun.
 - Her seferinde tek özellik yap, çalıştırıp test et, sonra dur.
-- Her özellikten sonra hangi dosyada ne yaptığını basit Türkçeyle anlat ve hocanın sorabileceği 2 soru sor. Kullanıcı cevaplamadan devam etme.
+- Her özellikten sonra hangi dosyada ne yaptığını basit Türkçeyle anlat. Bu aşamada soru sorma.
+- Uygulama bitince her kısmı ayrıntılı anlat, kullanıcıya uygulamayı kullandır ve hocanın sorabileceği soruları o zaman sor.
 
 ## 1. aşama
 
