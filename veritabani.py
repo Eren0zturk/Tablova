@@ -1,6 +1,22 @@
 import os
 import sqlite3
 
+SAYFA_BOYU = 50
+
+
+def sadelestir(metin):
+    return metin.replace("İ", "i").replace("I", "i").replace("ı", "i").lower()
+
+
+def iceriyor(deger, aranan):
+    if deger is None or isinstance(deger, bytes):
+        return False
+    return sadelestir(aranan) in sadelestir(str(deger))
+
+
+def tirnakla(ad):
+    return '"' + ad.replace('"', '""') + '"'
+
 
 class Veritabani:
     def __init__(self):
@@ -24,6 +40,7 @@ class Veritabani:
         except sqlite3.Error:
             yeni_baglanti.close()
             raise
+        yeni_baglanti.create_function("iceriyor", 2, iceriyor)
         self.kapat()
         self.baglanti = yeni_baglanti
         self.yol = yol
@@ -45,3 +62,27 @@ class Veritabani:
             "SELECT name, type, pk FROM pragma_table_xinfo(?) WHERE hidden != 1",
             (tablo,),
         ).fetchall()
+
+    def arama_kosulu(self, tablo, aranan):
+        if not aranan:
+            return ""
+        kosullar = []
+        for sutun in self.sutunlari_getir(tablo):
+            kosullar.append(f"iceriyor({tirnakla(sutun[0])}, :aranan)")
+        return " WHERE " + " OR ".join(kosullar)
+
+    def satir_sayisi(self, tablo, aranan):
+        sql = f"SELECT COUNT(*) FROM {tirnakla(tablo)}"
+        sql += self.arama_kosulu(tablo, aranan)
+        return self.baglanti.execute(sql, {"aranan": aranan}).fetchone()[0]
+
+    def satirlari_getir(self, tablo, aranan, sayfa):
+        sql = f"SELECT * FROM {tirnakla(tablo)}"
+        sql += self.arama_kosulu(tablo, aranan)
+        sql += " LIMIT :boyut OFFSET :atla"
+        degerler = {
+            "aranan": aranan,
+            "boyut": SAYFA_BOYU,
+            "atla": sayfa * SAYFA_BOYU,
+        }
+        return self.baglanti.execute(sql, degerler).fetchall()

@@ -3,7 +3,8 @@ import sqlite3
 
 import flet as ft
 
-from renkler import KIRMIZI, KREM, YESIL
+from ekranlar.mesaj import hata_goster
+from renkler import KREM, YESIL
 
 UZANTILAR = ["db", "sqlite", "sqlite3", "db3"]
 YASAK_HARFLER = '\\/:*?"<>|'
@@ -98,7 +99,7 @@ class YanMenu:
         try:
             self.veritabani.ac(yol)
         except (OSError, sqlite3.Error) as hata:
-            self.hata_goster(f"Dosya açılamadı: {hata}")
+            hata_goster(self.page, f"Dosya açılamadı: {hata}")
             return
         self.ekrani_yenile()
 
@@ -160,17 +161,10 @@ class YanMenu:
         try:
             self.tablo_secildi(e.control.data)
         except sqlite3.Error as hata:
-            self.hata_goster(f"Tablo okunamadı: {hata}")
+            hata_goster(self.page, f"Tablo okunamadı: {hata}")
             return
         for satir in self.tablo_listesi.controls:
             secili = satir.data == e.control.data
             satir.bgcolor = KREM if secili else None
             satir.content.color = YESIL if secili else KREM
         self.page.update()
-
-    def hata_goster(self, metin):
-        mesaj = ft.SnackBar(
-            content=ft.Text(metin, color="white"),
-            bgcolor=KIRMIZI,
-        )
-        self.page.show_dialog(mesaj)

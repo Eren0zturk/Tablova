@@ -16,7 +16,8 @@ python main.py
 
 - **Dosya aç:** Var olan bir SQLite dosyasını seçer.
 - **Yeni oluştur:** Önce klasörü, sonra dosya adını sorar. Var olan bir dosyanın üzerine yazmaz.
-- **Tablolar:** Soldan bir tablo seçince sütun adları, türleri ve birincil anahtarı sağda görünür.
+- **Veriler sekmesi:** Soldan seçilen tablonun satırlarını 50'şer gösterir ve bütün sütunlarda arama yapar.
+- **Yapı sekmesi:** Sütun adlarını, türlerini ve birincil anahtarı gösterir.
 
 ## Dosyalar
 
@@ -25,6 +26,9 @@ python main.py
 | `main.py` | Uygulamayı başlatır, ekranları birleştirir |
 | `veritabani.py` | sqlite3 işlemleri |
 | `ekranlar/yan_menu.py` | Dosya düğmeleri ve tablo listesi |
+| `ekranlar/veri_ekrani.py` | Satırları sayfa sayfa gösterir, arama yapar |
+| `ekranlar/tablo.py` | Başlığı sabit duran tabloyu çizer |
+| `ekranlar/mesaj.py` | Hata mesajını gösterir |
 | `ekranlar/yapi_ekrani.py` | Sütunları gösterir |
 | `renkler.py` | Uygulamanın renkleri |
 

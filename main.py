@@ -2,6 +2,7 @@ import os
 
 import flet as ft
 
+from ekranlar.veri_ekrani import VeriEkrani
 from ekranlar.yan_menu import YanMenu
 from ekranlar.yapi_ekrani import YapiEkrani
 from renkler import KREM, YESIL
@@ -21,16 +22,47 @@ def main(page):
     page.padding = 0
 
     veritabani = Veritabani()
+    veri_ekrani = VeriEkrani(page, veritabani)
     yapi_ekrani = YapiEkrani()
+    baslik = ft.Text(
+        "Başlamak için bir veritabanı aç veya yeni oluştur.",
+        size=22,
+        weight=ft.FontWeight.BOLD,
+        color=YESIL,
+    )
+    yapi_ekrani.govde.visible = False
+
+    def sekme_degisti(e):
+        veri_ekrani.govde.visible = sekmeler.selected_index == 0
+        yapi_ekrani.govde.visible = sekmeler.selected_index == 1
+        page.update()
+
+    sekmeler = ft.Tabs(
+        length=2,
+        on_change=sekme_degisti,
+        expand=True,
+        visible=False,
+        content=ft.Column(
+            controls=[
+                ft.TabBar(tabs=[ft.Tab(label="Veriler"), ft.Tab(label="Yapı")]),
+                veri_ekrani.govde,
+                yapi_ekrani.govde,
+            ],
+        ),
+    )
 
     def dosya_degisti():
+        sekmeler.visible = False
         if veritabani.tablolari_getir():
-            yapi_ekrani.mesaj_goster("Sütunlarını görmek için soldan bir tablo seç.")
+            baslik.value = "Verilerini görmek için soldan bir tablo seç."
         else:
-            yapi_ekrani.mesaj_goster("Bu veritabanında henüz tablo yok.")
+            baslik.value = "Bu veritabanında henüz tablo yok."
 
     def tablo_secildi(tablo):
-        yapi_ekrani.sutunlari_goster(tablo, veritabani.sutunlari_getir(tablo))
+        veri_ekrani.tablo_goster(tablo)
+        yapi_ekrani.sutunlari_goster(veritabani.sutunlari_getir(tablo))
+        baslik.value = tablo
+        sekmeler.visible = True
 
     yan_menu = YanMenu(page, veritabani, dosya_degisti, tablo_secildi)
 
@@ -38,7 +70,11 @@ def main(page):
         ft.Row(
             controls=[
                 yan_menu.govde,
-                ft.Container(content=yapi_ekrani.govde, padding=30, expand=True),
+                ft.Container(
+                    content=ft.Column(controls=[baslik, sekmeler]),
+                    padding=30,
+                    expand=True,
+                ),
             ],
             expand=True,
             spacing=0,
