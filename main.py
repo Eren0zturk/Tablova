@@ -12,6 +12,7 @@ from ekranlar.tablo_formu import TabloFormu
 from ekranlar.veri_ekrani import VeriEkrani
 from ekranlar.yan_menu import YanMenu
 from ekranlar.yapi_ekrani import YapiEkrani
+from ekranlar.yapi_formu import YapiFormu
 from renkler import ACIK_TEMA, HATA, KOYU_TEMA, VURGU
 from veritabani import Veritabani
 
@@ -30,7 +31,6 @@ def main(page):
 
     veritabani = Veritabani()
     veri_ekrani = VeriEkrani(page, veritabani)
-    yapi_ekrani = YapiEkrani()
     baslik = ft.Text(
         "Welcome to Tablova",
         size=22,
@@ -40,7 +40,13 @@ def main(page):
         overflow=ft.TextOverflow.ELLIPSIS,
         expand=True,
     )
-    yapi_ekrani.govde.visible = False
+
+    def tabloyu_yenile(tablo):
+        yan_menu.tablolari_goster()
+        yan_menu.tabloyu_sec(tablo)
+
+    yapi_formu = YapiFormu(page, veritabani, tabloyu_yenile)
+    yapi_ekrani = YapiEkrani(veritabani, yapi_formu)
 
     def sekme_degisti(e):
         veri_ekrani.govde.visible = sekmeler.selected_index == 0
@@ -105,13 +111,9 @@ def main(page):
 
     def tablo_secildi(tablo):
         veri_ekrani.tablo_goster(tablo)
-        yapi_ekrani.sutunlari_goster(veritabani.sutunlari_getir(tablo))
+        yapi_ekrani.tablo_goster(tablo)
         baslik.value = tablo
         ekrani_sec("tablo")
-
-    def tablo_olusturuldu(tablo):
-        yan_menu.tablolari_goster()
-        yan_menu.tabloyu_sec(tablo)
 
     def tablo_silindi():
         yan_menu.tablolari_goster()
@@ -147,8 +149,8 @@ def main(page):
     page.window.on_event = pencere_olayi
     kayit = Kayit(page, veritabani, geri_alindi)
     veritabani.degisince = kayit.dugmeleri_ayarla
-    tablo_formu = TabloFormu(page, veritabani, tablo_olusturuldu, tablo_silindi)
-    csv_ekrani = CsvEkrani(page, veritabani, tablo_olusturuldu)
+    tablo_formu = TabloFormu(page, veritabani, tabloyu_yenile, tablo_silindi)
+    csv_ekrani = CsvEkrani(page, veritabani, tabloyu_yenile)
     sql_ekrani = SqlEkrani(page, veritabani, sql_calisti, csv_ekrani.sonucu_aktar)
     yan_menu = YanMenu(
         page,

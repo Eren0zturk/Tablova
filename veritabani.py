@@ -168,6 +168,13 @@ class Veritabani:
             (tablo,),
         ).fetchall()
 
+    def sutun_bilgileri(self, tablo):
+        return self.baglanti.execute(
+            'SELECT name, type, pk, "notnull", dflt_value '
+            "FROM pragma_table_xinfo(?) WHERE hidden != 1",
+            (tablo,),
+        ).fetchall()
+
     def tablo_ozetleri(self):
         ozetler = []
         for tablo in self.tablolari_getir():
@@ -210,6 +217,17 @@ class Veritabani:
 
     def butun_satirlar(self, tablo):
         return self.baglanti.execute(f"SELECT * FROM {tirnakla(tablo)}").fetchall()
+
+    def sutun_ekle(self, tablo, ad, tur, zorunlu, varsayilan):
+        sql = f"ALTER TABLE {tirnakla(tablo)} ADD COLUMN {tirnakla(ad)} {tur}"
+        if zorunlu:
+            sql += " NOT NULL"
+        if varsayilan:
+            sql += " DEFAULT '" + varsayilan.replace("'", "''") + "'"
+        self.yaz(sql)
+
+    def tablo_adini_degistir(self, tablo, yeni_ad):
+        self.yaz(f"ALTER TABLE {tirnakla(tablo)} RENAME TO {tirnakla(yeni_ad)}")
 
     def tablo_sil(self, tablo):
         self.yaz(f"DROP TABLE {tirnakla(tablo)}")
