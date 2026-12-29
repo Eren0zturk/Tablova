@@ -18,7 +18,6 @@ class CsvEkrani:
         self.secim_acik = False
         self.basliklar = []
         self.satirlar = []
-        self.tablo = None
         self.klasor = None
         self.ad_kutusu = ft.TextField()
         self.ayrac_kutusu = ft.Dropdown()
@@ -78,6 +77,15 @@ class CsvEkrani:
         bilgi_goster(self.page, f"Rows imported: {len(self.satirlar)}")
 
     async def disa_aktar(self, tablo):
+        try:
+            basliklar = [sutun[0] for sutun in self.veritabani.sutunlari_getir(tablo)]
+            satirlar = self.veritabani.butun_satirlar(tablo)
+        except sqlite3.Error as hata:
+            hata_goster(self.page, f"Could not read table: {hata}")
+            return
+        await self.sonucu_aktar(tablo, basliklar, satirlar)
+
+    async def sonucu_aktar(self, ad, basliklar, satirlar):
         if self.secim_acik:
             return
         self.secim_acik = True
@@ -88,12 +96,13 @@ class CsvEkrani:
         finally:
             self.secim_acik = False
         if klasor:
-            self.disa_aktarma_penceresi(tablo, klasor)
+            self.disa_aktarma_penceresi(ad, basliklar, satirlar, klasor)
 
-    def disa_aktarma_penceresi(self, tablo, klasor):
-        self.tablo = tablo
+    def disa_aktarma_penceresi(self, ad, basliklar, satirlar, klasor):
+        self.basliklar = basliklar
+        self.satirlar = satirlar
         self.klasor = klasor
-        dosya_adi = tablo
+        dosya_adi = ad
         for harf in YASAK_HARFLER:
             dosya_adi = dosya_adi.replace(harf, "_")
         self.ad_kutusu = ft.TextField(
@@ -124,12 +133,10 @@ class CsvEkrani:
         if not ad.lower().endswith(".csv"):
             ad = ad + ".csv"
         try:
-            basliklar = [sutun[0] for sutun in self.veritabani.sutunlari_getir(self.tablo)]
-            satirlar = self.veritabani.butun_satirlar(self.tablo)
             csv_yaz(
                 os.path.join(self.klasor, ad),
-                basliklar,
-                satirlar,
+                self.basliklar,
+                self.satirlar,
                 self.ayrac_kutusu.value,
             )
         except FileExistsError:
@@ -137,11 +144,11 @@ class CsvEkrani:
                 "A file with this name already exists. Enter another name."
             )
             return
-        except (OSError, ValueError, sqlite3.Error) as hata:
+        except (OSError, ValueError) as hata:
             self.ad_hatasi_goster(f"Could not export: {hata}")
             return
         self.pencereyi_kapat()
-        bilgi_goster(self.page, f"Rows exported to {ad}: {len(satirlar)}")
+        bilgi_goster(self.page, f"Rows exported to {ad}: {len(self.satirlar)}")
 
     def pencere_ac(self, baslik, alanlar, onay_dugmesi):
         self.pencere = ft.AlertDialog(

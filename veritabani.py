@@ -3,6 +3,7 @@ import sqlite3
 
 SAYFA_BOYU = 50
 SONUC_SINIRI = 500
+OKUMA_SINIRI = 100000
 TURKCE_HARFLER = {
     "ç": "c~",
     "ğ": "g~",
@@ -136,7 +137,7 @@ class Veritabani:
                 imlec = self.baglanti.execute(komut)
                 if imlec.description:
                     basliklar = [sutun[0] for sutun in imlec.description]
-                    satirlar = imlec.fetchmany(SONUC_SINIRI + 1)
+                    satirlar = imlec.fetchmany(OKUMA_SINIRI)
                 else:
                     yazildi = True
                 imlec.close()

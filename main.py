@@ -147,9 +147,9 @@ def main(page):
     page.window.on_event = pencere_olayi
     kayit = Kayit(page, veritabani, geri_alindi)
     veritabani.degisince = kayit.dugmeleri_ayarla
-    sql_ekrani = SqlEkrani(page, veritabani, sql_calisti)
     tablo_formu = TabloFormu(page, veritabani, tablo_olusturuldu, tablo_silindi)
     csv_ekrani = CsvEkrani(page, veritabani, tablo_olusturuldu)
+    sql_ekrani = SqlEkrani(page, veritabani, sql_calisti, csv_ekrani.sonucu_aktar)
     yan_menu = YanMenu(
         page,
         veritabani,
