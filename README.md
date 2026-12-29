@@ -21,6 +21,7 @@ Uygulamanın arayüzü İngilizcedir.
 - **Dashboard:** Tablo, satır ve sütun sayılarını, dosya boyutunu ve her tablonun kartını gösterir. Karta tıklayınca tablo açılır.
 - **Ay / güneş simgesi:** Koyu ve açık tema arasında geçiş yapar.
 - **New table:** Tablonun adını ve sütunlarını sorar, tabloyu oluşturur.
+  - **Linked table:** Sütunu başka bir tablonun anahtarına bağlar (foreign key). Bağlı sütuna o tabloda olmayan bir değer yazılamaz, kullanılan satır da silinemez.
 - **Delete table:** Onay aldıktan sonra seçilen tabloyu siler.
 - **Run SQL:** Yazılan komutları çalıştırır, sonucu veya hatayı gösterir. Birden çok komuttan biri hata verirse hiçbiri uygulanmaz.
   - **Templates:** SELECT, GROUP BY ve JOIN için hazır sorgu kalıpları.
@@ -31,12 +32,12 @@ Uygulamanın arayüzü İngilizcedir.
 - **Export:** Seçilen tabloyu CSV, TSV veya JSON dosyasına yazar. Var olan bir dosyanın üzerine yazmaz.
 - **Data sekmesi:** Soldan seçilen tablonun satırlarını 50'şer gösterir ve bütün sütunlarda arama yapar.
 - **Sütun adına tıklama:** Tabloyu o sütuna göre sıralar. İlk tıklama artan, ikincisi azalan, üçüncüsü ilk sıradır.
-- **Add row:** Seçilen tabloya yeni satır ekler. Her kutunun altında alanın kuralı yazar: zorunlu mu, varsayılan değeri var mı.
+- **Add row:** Seçilen tabloya yeni satır ekler. Her kutunun altında alanın kuralı yazar: zorunlu mu, varsayılan değeri var mı, hangi tabloya bağlı. Sayı alanına yazı girilirse uyarır.
 - **Satıra tıklama:** Satırı düzenleme ve silme formunu açar.
 - **Save:** Son kayıttan sonra yapılan bütün değişiklikleri dosyaya yazar.
 - **Undo:** Son kayıttan sonra yapılan bütün değişiklikleri siler.
 - Kaydedilmemiş değişiklik varken çıkmadan veya başka dosyaya geçmeden önce uygulama sorar.
-- **Structure sekmesi:** Sütunların adını, türünü, birincil anahtar ve zorunluluk bilgisini, varsayılan değerini gösterir.
+- **Structure sekmesi:** Sütunların adını, türünü, birincil anahtar ve zorunluluk bilgisini, varsayılan değerini ve bağlı olduğu tabloyu gösterir.
   - **Add column:** Tabloya yeni sütun ekler.
   - **Rename table:** Tablonun adını değiştirir.
 
@@ -80,3 +81,4 @@ Uygulamanın arayüzü İngilizcedir.
 - [x] Sorgu süresi, geçmiş, şablonlar ve sonucu dışa aktarma
 - [x] Sütun ekleme ve tablo adını değiştirme
 - [x] JSON ve TSV dışa aktarma
+- [x] Tablolar arası bağ (foreign key) ve sayı alanı kontrolü

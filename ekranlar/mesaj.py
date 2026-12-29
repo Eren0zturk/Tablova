@@ -17,3 +17,9 @@ def hata_goster(page, metin):
 
 def bilgi_goster(page, metin):
     mesaj_goster(page, metin, YESIL)
+
+
+def hata_metni(hata):
+    if str(hata) == "FOREIGN KEY constraint failed":
+        return "it would break a link between tables (FOREIGN KEY constraint failed)"
+    return str(hata)

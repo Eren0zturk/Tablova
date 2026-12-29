@@ -1,13 +1,18 @@
+import re
 import sqlite3
 
 import flet as ft
 
-from ekranlar.mesaj import bilgi_goster
+from ekranlar.mesaj import bilgi_goster, hata_metni
 from renkler import HATA, KIRMIZI
 
 KUTU_YUKSEKLIGI = 84
 YAZI_YUKSEKLIGI = 24
 DIGER_YUKSEKLIK = 280
+TAM_SAYI_TURLERI = ["INTEGER", "INT", "BIGINT", "SMALLINT", "TINYINT"]
+ONDALIK_TURLERI = ["REAL", "FLOAT", "DOUBLE", "NUMERIC", "DECIMAL"]
+TAM_SAYI = r"[+-]?[0-9]+"
+ONDALIK_SAYI = r"[+-]?[0-9]+(\.[0-9]+)?"
 
 
 def metne_cevir(deger):
@@ -22,7 +27,7 @@ def kural_yazisi(anahtar, zorunlu, varsayilan, otomatik, yeni):
     if yeni and anahtar and otomatik:
         return "Primary key. Leave empty to number it automatically."
     if yeni and varsayilan is not None:
-        return f"Leave empty to use the default value: {varsayilan}"
+        return f"Leave empty to use the default value: {varsayilan}."
     if anahtar and (zorunlu or otomatik):
         return "Primary key. Cannot be empty."
     if anahtar:
@@ -30,6 +35,15 @@ def kural_yazisi(anahtar, zorunlu, varsayilan, otomatik, yeni):
     if zorunlu:
         return "Required. Cannot be empty."
     return "Optional."
+
+
+def sayi_hatasi(tur, metin):
+    tur = tur.upper().split("(")[0].strip()
+    if tur in TAM_SAYI_TURLERI and not re.fullmatch(TAM_SAYI, metin):
+        return "Enter a whole number, for example 12"
+    if tur in ONDALIK_TURLERI and not re.fullmatch(ONDALIK_SAYI, metin):
+        return "Enter a number, for example 12.5"
+    return None
 
 
 class SatirFormu:
@@ -42,6 +56,7 @@ class SatirFormu:
         self.kimlik = None
         self.eski_degerler = {}
         self.kutular = {}
+        self.turler = {}
         self.hata_yazisi = ft.Text(color=HATA)
         self.pencere = ft.AlertDialog()
         self.silme_penceresi = ft.AlertDialog()
@@ -84,18 +99,24 @@ class SatirFormu:
         self.kimlik = kimlik
         self.eski_degerler = eski_degerler
         self.kutular = {}
+        self.turler = {}
         yukseklik = DIGER_YUKSEKLIK
+        baglar = self.veritabani.baglari_getir(tablo_adi)
         otomatik = self.veritabani.otomatik_numarali(tablo_adi)
         sutunlar = self.veritabani.yazilabilir_sutunlar(tablo_adi)
         for ad, tur, anahtar, zorunlu, varsayilan in sutunlar:
             deger = eski_degerler.get(ad)
             metin = metne_cevir(deger)
+            kural = kural_yazisi(
+                anahtar, zorunlu, varsayilan, otomatik, kimlik is None
+            )
+            if ad in baglar:
+                kural += f" Must exist in the {baglar[ad]} table."
+            self.turler[ad] = tur
             self.kutular[ad] = ft.TextField(
                 label=f"{ad} ({tur})" if tur else ad,
                 value=metin,
-                helper=kural_yazisi(
-                    anahtar, zorunlu, varsayilan, otomatik, kimlik is None
-                ),
+                helper=kural,
                 multiline="\n" in metin,
                 disabled=isinstance(deger, bytes),
             )
@@ -129,10 +150,12 @@ class SatirFormu:
         for ad, kutu in self.kutular.items():
             if kutu.value:
                 degerler[ad] = kutu.value
+        if not self.sayilar_dogru(degerler):
+            return
         try:
             self.veritabani.satir_ekle(self.tablo_adi, degerler)
         except sqlite3.Error as hata:
-            self.hata_goster(f"Could not add row: {hata}")
+            self.hata_goster(f"Could not add row: {hata_metni(hata)}")
             return
         self.kapat(self.pencere)
         self.satir_eklendi()
@@ -148,14 +171,27 @@ class SatirFormu:
         if not degerler:
             self.kapat(self.pencere)
             return
+        if not self.sayilar_dogru(degerler):
+            return
         try:
             self.veritabani.satir_guncelle(self.tablo_adi, self.kimlik, degerler)
         except sqlite3.Error as hata:
-            self.hata_goster(f"Could not update row: {hata}")
+            self.hata_goster(f"Could not update row: {hata_metni(hata)}")
             return
         self.kapat(self.pencere)
         self.satir_degisti()
         bilgi_goster(self.page, "Row updated")
+
+    def sayilar_dogru(self, degerler):
+        dogru = True
+        for ad, kutu in self.kutular.items():
+            kutu.error = None
+            if degerler.get(ad):
+                kutu.error = sayi_hatasi(self.turler[ad], degerler[ad])
+            if kutu.error:
+                dogru = False
+        self.hata_goster("" if dogru else "Correct the fields marked in red.")
+        return dogru
 
     def sil_tiklandi(self, e):
         if self.silme_penceresi.open:
@@ -183,7 +219,7 @@ class SatirFormu:
         try:
             self.veritabani.satir_sil(self.tablo_adi, self.kimlik)
         except sqlite3.Error as hata:
-            self.hata_goster(f"Could not delete row: {hata}")
+            self.hata_goster(f"Could not delete row: {hata_metni(hata)}")
             return
         self.kapat(self.pencere)
         self.satir_degisti()

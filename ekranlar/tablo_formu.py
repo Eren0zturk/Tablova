@@ -2,14 +2,15 @@ import sqlite3
 
 import flet as ft
 
-from ekranlar.mesaj import bilgi_goster, hata_goster
+from ekranlar.mesaj import bilgi_goster, hata_goster, hata_metni
 from renkler import HATA, KIRMIZI
 
 TURLER = ["INTEGER", "TEXT", "REAL", "NUMERIC", "BLOB"]
+BAG_YOK = ""
 
 
 class SutunSatiri:
-    def __init__(self, ad, tur, anahtar, sil_tiklandi):
+    def __init__(self, ad, tur, anahtar, tablolar, sil_tiklandi):
         self.ad = ft.TextField(label="Column name", value=ad, expand=True)
         self.tur = ft.Dropdown(
             label="Type",
@@ -17,12 +18,20 @@ class SutunSatiri:
             width=150,
             options=[ft.DropdownOption(key=secenek) for secenek in TURLER],
         )
+        self.bag = ft.Dropdown(
+            label="Linked table",
+            value=BAG_YOK,
+            width=190,
+            options=[ft.DropdownOption(key=BAG_YOK, text="None")]
+            + [ft.DropdownOption(key=tablo) for tablo in tablolar],
+        )
         self.anahtar = ft.Checkbox(label="Key", value=anahtar)
         self.zorunlu = ft.Checkbox(label="Required", value=False)
         self.govde = ft.Row(
             controls=[
                 self.ad,
                 self.tur,
+                self.bag,
                 self.anahtar,
                 self.zorunlu,
                 ft.IconButton(
@@ -42,6 +51,7 @@ class TabloFormu:
         self.tablo_silindi = tablo_silindi
         self.silinecek_tablo = None
         self.sutunlar = []
+        self.tablolar = []
         self.ad_kutusu = ft.TextField(label="Table name")
         self.hata_yazisi = ft.Text(color=HATA)
         self.alanlar = ft.Column()
@@ -51,7 +61,10 @@ class TabloFormu:
     def yeni_tablo(self):
         if self.pencere.open:
             return
-        self.sutunlar = [SutunSatiri("id", "INTEGER", True, self.sutunu_cikar)]
+        self.tablolar = self.veritabani.baglanabilir_tablolar()
+        self.sutunlar = [
+            SutunSatiri("id", "INTEGER", True, self.tablolar, self.sutunu_cikar)
+        ]
         self.ad_kutusu = ft.TextField(label="Table name", autofocus=True)
         self.hata_yazisi = ft.Text(color=HATA)
         self.alanlar = ft.Column(
@@ -66,7 +79,8 @@ class TabloFormu:
                 controls=[
                     ft.Text(
                         "A key tells rows apart. "
-                        "A required column cannot be left empty."
+                        "A required column cannot be left empty. "
+                        "A linked column accepts only keys of the linked table."
                     ),
                     self.hata_yazisi,
                     self.ad_kutusu,
@@ -77,7 +91,7 @@ class TabloFormu:
                         on_click=self.sutun_ekle_tiklandi,
                     ),
                 ],
-                width=680,
+                width=850,
             ),
             actions=[
                 ft.TextButton("Cancel", on_click=self.vazgec_tiklandi),
@@ -87,7 +101,7 @@ class TabloFormu:
         self.page.show_dialog(self.pencere)
 
     async def sutun_ekle_tiklandi(self, e):
-        sutun = SutunSatiri("", "TEXT", False, self.sutunu_cikar)
+        sutun = SutunSatiri("", "TEXT", False, self.tablolar, self.sutunu_cikar)
         self.sutunlar.append(sutun)
         self.alanlar.controls.append(sutun.govde)
         self.page.update()
@@ -106,11 +120,14 @@ class TabloFormu:
             return
         tablo = self.ad_kutusu.value.strip()
         sutunlar = []
+        baglar = []
         for sutun in self.sutunlar:
             ad = sutun.ad.value.strip()
             sutunlar.append(
                 (ad, sutun.tur.value, sutun.anahtar.value, sutun.zorunlu.value)
             )
+            if sutun.bag.value != BAG_YOK:
+                baglar.append((ad, sutun.bag.value))
         if not tablo:
             self.form_hatasi_goster("Enter a table name.")
             return
@@ -121,7 +138,7 @@ class TabloFormu:
             self.form_hatasi_goster("Enter a name for every column.")
             return
         try:
-            self.veritabani.tablo_olustur(tablo, sutunlar)
+            self.veritabani.tablo_olustur(tablo, sutunlar, baglar)
         except sqlite3.Error as hata:
             self.form_hatasi_goster(f"Could not create table: {hata}")
             return
@@ -157,7 +174,7 @@ class TabloFormu:
         try:
             self.veritabani.tablo_sil(self.silinecek_tablo)
         except sqlite3.Error as hata:
-            hata_goster(self.page, f"Could not delete table: {hata}")
+            hata_goster(self.page, f"Could not delete table: {hata_metni(hata)}")
             return
         self.tablo_silindi()
         bilgi_goster(self.page, "Table deleted")

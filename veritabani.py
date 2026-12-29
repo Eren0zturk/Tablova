@@ -74,12 +74,14 @@ class Veritabani:
         self.baglan(yol)
 
     def baglan(self, yol):
-        yeni_baglanti = sqlite3.connect(yol, autocommit=False)
+        yeni_baglanti = sqlite3.connect(yol, autocommit=True)
         try:
             yeni_baglanti.execute("SELECT name FROM sqlite_master").fetchall()
         except sqlite3.Error:
             yeni_baglanti.close()
             raise
+        yeni_baglanti.execute("PRAGMA foreign_keys = ON")
+        yeni_baglanti.autocommit = False
         yeni_baglanti.create_function("iceriyor", 2, iceriyor)
         yeni_baglanti.create_function("sira_anahtari", 1, sira_anahtari)
         self.kapat()
@@ -175,6 +177,22 @@ class Veritabani:
             (tablo,),
         ).fetchall()
 
+    def baglari_getir(self, tablo):
+        satirlar = self.baglanti.execute(
+            'SELECT "from", "table" FROM pragma_foreign_key_list(?)', (tablo,)
+        ).fetchall()
+        return dict(satirlar)
+
+    def anahtar_sutunlari(self, tablo):
+        return [ad for ad, tur, anahtar in self.sutunlari_getir(tablo) if anahtar]
+
+    def baglanabilir_tablolar(self):
+        tablolar = []
+        for tablo in self.tablolari_getir():
+            if len(self.anahtar_sutunlari(tablo)) == 1:
+                tablolar.append(tablo)
+        return tablolar
+
     def tablo_ozetleri(self):
         ozetler = []
         for tablo in self.tablolari_getir():
@@ -186,7 +204,7 @@ class Veritabani:
     def dosya_boyutu(self):
         return os.path.getsize(self.yol)
 
-    def tablo_olustur(self, tablo, sutunlar):
+    def tablo_olustur(self, tablo, sutunlar, baglar=()):
         tanimlar = []
         anahtarlar = []
         for ad, tur, anahtar, zorunlu in sutunlar:
@@ -198,6 +216,12 @@ class Veritabani:
                 anahtarlar.append(tirnakla(ad))
         if anahtarlar:
             tanimlar.append(f"PRIMARY KEY ({', '.join(anahtarlar)})")
+        for sutun, hedef in baglar:
+            hedef_sutun = self.anahtar_sutunlari(hedef)[0]
+            tanimlar.append(
+                f"FOREIGN KEY ({tirnakla(sutun)}) "
+                f"REFERENCES {tirnakla(hedef)} ({tirnakla(hedef_sutun)})"
+            )
         self.yaz(f"CREATE TABLE {tirnakla(tablo)} ({', '.join(tanimlar)})")
 
     def tabloyu_doldur(self, tablo, sutunlar, satirlar):

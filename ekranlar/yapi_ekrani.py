@@ -35,6 +35,7 @@ class YapiEkrani:
     def tablo_goster(self, tablo):
         self.tablo = tablo
         satirlar = []
+        baglar = self.veritabani.baglari_getir(tablo)
         for bilgi in self.veritabani.sutun_bilgileri(tablo):
             ad, tur, anahtar, zorunlu, varsayilan = bilgi
             satirlar.append(
@@ -44,10 +45,11 @@ class YapiEkrani:
                     ft.Text("Yes" if anahtar else ""),
                     ft.Text("Yes" if zorunlu else ""),
                     ft.Text(varsayilan or ""),
+                    ft.Text(baglar.get(ad, "")),
                 ]
             )
         self.sutun_yeri.content = tablo_olustur(
-            ["Column name", "Type", "Primary key", "Required", "Default value"],
+            ["Column name", "Type", "Key", "Required", "Default", "Linked table"],
             satirlar,
         )
 
