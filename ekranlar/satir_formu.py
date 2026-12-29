@@ -5,7 +5,9 @@ import flet as ft
 from ekranlar.mesaj import bilgi_goster
 from renkler import HATA, KIRMIZI
 
-EN_FAZLA_KUTU = 6
+KUTU_YUKSEKLIGI = 84
+YAZI_YUKSEKLIGI = 24
+DIGER_YUKSEKLIK = 280
 
 
 def metne_cevir(deger):
@@ -14,6 +16,20 @@ def metne_cevir(deger):
     if isinstance(deger, bytes):
         return f"BLOB ({len(deger)} bytes)"
     return str(deger)
+
+
+def kural_yazisi(anahtar, zorunlu, varsayilan, otomatik, yeni):
+    if yeni and anahtar and otomatik:
+        return "Primary key. Leave empty to number it automatically."
+    if yeni and varsayilan is not None:
+        return f"Leave empty to use the default value: {varsayilan}"
+    if anahtar and (zorunlu or otomatik):
+        return "Primary key. Cannot be empty."
+    if anahtar:
+        return "Primary key."
+    if zorunlu:
+        return "Required. Cannot be empty."
+    return "Optional."
 
 
 class SatirFormu:
@@ -68,22 +84,30 @@ class SatirFormu:
         self.kimlik = kimlik
         self.eski_degerler = eski_degerler
         self.kutular = {}
-        for ad, tur in self.veritabani.yazilabilir_sutunlar(tablo_adi):
+        yukseklik = DIGER_YUKSEKLIK
+        otomatik = self.veritabani.otomatik_numarali(tablo_adi)
+        sutunlar = self.veritabani.yazilabilir_sutunlar(tablo_adi)
+        for ad, tur, anahtar, zorunlu, varsayilan in sutunlar:
             deger = eski_degerler.get(ad)
             metin = metne_cevir(deger)
             self.kutular[ad] = ft.TextField(
                 label=f"{ad} ({tur})" if tur else ad,
                 value=metin,
+                helper=kural_yazisi(
+                    anahtar, zorunlu, varsayilan, otomatik, kimlik is None
+                ),
                 multiline="\n" in metin,
                 disabled=isinstance(deger, bytes),
             )
+            yukseklik += KUTU_YUKSEKLIGI + metin.count("\n") * YAZI_YUKSEKLIGI
         self.hata_yazisi.value = ""
-        cok_kutu = len(self.kutular) > EN_FAZLA_KUTU
+        sigmiyor = yukseklik > self.page.height
         alanlar = ft.Column(
             controls=[ft.Container(height=1), *self.kutular.values()],
             scroll=ft.ScrollMode.AUTO,
-            expand=cok_kutu,
-            tight=not cok_kutu,
+            spacing=16,
+            expand=sigmiyor,
+            tight=not sigmiyor,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
         )
         self.pencere = ft.AlertDialog(
@@ -92,7 +116,7 @@ class SatirFormu:
             content=ft.Column(
                 controls=[ft.Text(aciklama), self.hata_yazisi, alanlar],
                 width=400,
-                tight=not cok_kutu,
+                tight=not sigmiyor,
             ),
             actions=dugmeler,
         )

@@ -279,9 +279,17 @@ class Veritabani:
 
     def yazilabilir_sutunlar(self, tablo):
         return self.baglanti.execute(
-            "SELECT name, type FROM pragma_table_xinfo(?) WHERE hidden = 0",
+            'SELECT name, type, pk, "notnull", dflt_value '
+            "FROM pragma_table_xinfo(?) WHERE hidden = 0",
             (tablo,),
         ).fetchall()
+
+    def otomatik_numarali(self, tablo):
+        anahtar_dizini = self.baglanti.execute(
+            "SELECT name FROM pragma_index_list(?) WHERE origin = 'pk'",
+            (tablo,),
+        ).fetchone()
+        return anahtar_dizini is None
 
     def satir_ekle(self, tablo, degerler):
         sql = f"INSERT INTO {tirnakla(tablo)}"

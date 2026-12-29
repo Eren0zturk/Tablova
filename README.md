@@ -31,7 +31,7 @@ Uygulamanın arayüzü İngilizcedir.
 - **Export:** Seçilen tabloyu CSV, TSV veya JSON dosyasına yazar. Var olan bir dosyanın üzerine yazmaz.
 - **Data sekmesi:** Soldan seçilen tablonun satırlarını 50'şer gösterir ve bütün sütunlarda arama yapar.
 - **Sütun adına tıklama:** Tabloyu o sütuna göre sıralar. İlk tıklama artan, ikincisi azalan, üçüncüsü ilk sıradır.
-- **Add row:** Seçilen tabloya yeni satır ekler.
+- **Add row:** Seçilen tabloya yeni satır ekler. Her kutunun altında alanın kuralı yazar: zorunlu mu, varsayılan değeri var mı.
 - **Satıra tıklama:** Satırı düzenleme ve silme formunu açar.
 - **Save:** Son kayıttan sonra yapılan bütün değişiklikleri dosyaya yazar.
 - **Undo:** Son kayıttan sonra yapılan bütün değişiklikleri siler.
