@@ -29,7 +29,7 @@ Uygulamanın arayüzü İngilizcedir.
   - Sorgunun kaç milisaniye sürdüğü sonucun yanında yazar. Ekranda ilk 500 satır görünür.
   - **Export result:** Sonucu dosyaya aktarır (en çok 100000 satır).
 - **Import CSV:** CSV veya TSV dosyasından yeni bir tablo oluşturur. Dosyanın ilk satırı sütun adı olur.
-- **Export:** Seçilen tabloyu CSV, TSV veya JSON dosyasına yazar. Var olan bir dosyanın üzerine yazmaz.
+- **Export:** Seçilen tabloyu CSV, TSV veya JSON dosyasına yazar. Önce dosya adını ve biçimi, sonra klasörü sorar. Var olan bir dosyanın üzerine yazmaz.
 - **Data sekmesi:** Soldan seçilen tablonun satırlarını 50'şer gösterir ve bütün sütunlarda arama yapar.
 - **Sütun adına tıklama:** Tabloyu o sütuna göre sıralar. İlk tıklama artan, ikincisi azalan, üçüncüsü ilk sıradır.
 - **Add row:** Seçilen tabloya yeni satır ekler. Her kutunun altında alanın kuralı yazar: zorunlu mu, varsayılan değeri var mı, hangi tabloya bağlı. Sayı alanına yazı girilirse uyarır.

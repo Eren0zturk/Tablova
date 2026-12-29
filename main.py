@@ -79,8 +79,8 @@ def main(page):
         on_click=tablo_sil_tiklandi,
     )
 
-    async def csv_ver_tiklandi(e):
-        await csv_ekrani.disa_aktar(baslik.value)
+    def csv_ver_tiklandi(e):
+        csv_ekrani.disa_aktar(baslik.value)
 
     csv_ver_dugmesi = ft.TextButton(
         "Export",

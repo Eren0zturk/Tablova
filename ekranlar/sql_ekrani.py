@@ -122,8 +122,8 @@ class SqlEkrani:
             satirlar.append(ft.PopupMenuItem(content="No queries yet", disabled=True))
         self.gecmis_menusu.items = satirlar
 
-    async def aktar_tiklandi(self, e):
-        await self.sonucu_aktar("query_result", self.basliklar, self.satirlar)
+    def aktar_tiklandi(self, e):
+        self.sonucu_aktar("query_result", self.basliklar, self.satirlar)
 
     def sonucu_temizle(self):
         self.mesaj.value = ""

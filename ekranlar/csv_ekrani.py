@@ -26,7 +26,6 @@ class CsvEkrani:
         self.secim_acik = False
         self.basliklar = []
         self.satirlar = []
-        self.klasor = None
         self.ad_kutusu = ft.TextField()
         self.bicim_kutusu = ft.Dropdown()
         self.pencere = ft.AlertDialog()
@@ -84,32 +83,20 @@ class CsvEkrani:
         self.tablo_olusturuldu(tablo)
         bilgi_goster(self.page, f"Rows imported: {len(self.satirlar)}")
 
-    async def disa_aktar(self, tablo):
+    def disa_aktar(self, tablo):
         try:
             basliklar = [sutun[0] for sutun in self.veritabani.sutunlari_getir(tablo)]
             satirlar = self.veritabani.butun_satirlar(tablo)
         except sqlite3.Error as hata:
             hata_goster(self.page, f"Could not read table: {hata}")
             return
-        await self.sonucu_aktar(tablo, basliklar, satirlar)
+        self.sonucu_aktar(tablo, basliklar, satirlar)
 
-    async def sonucu_aktar(self, ad, basliklar, satirlar):
-        if self.secim_acik:
+    def sonucu_aktar(self, ad, basliklar, satirlar):
+        if self.pencere.open:
             return
-        self.secim_acik = True
-        try:
-            klasor = await self.dosya_secici.get_directory_path(
-                dialog_title="Select a folder for the exported file"
-            )
-        finally:
-            self.secim_acik = False
-        if klasor:
-            self.disa_aktarma_penceresi(ad, basliklar, satirlar, klasor)
-
-    def disa_aktarma_penceresi(self, ad, basliklar, satirlar, klasor):
         self.basliklar = basliklar
         self.satirlar = satirlar
-        self.klasor = klasor
         dosya_adi = ad
         for harf in YASAK_HARFLER:
             dosya_adi = dosya_adi.replace(harf, "_")
@@ -132,11 +119,20 @@ class CsvEkrani:
                 self.ad_kutusu,
                 self.bicim_kutusu,
             ],
-            ft.Button("Export", on_click=self.disa_aktarma_onaylandi),
+            ft.Button("Choose folder", on_click=self.disa_aktarma_onaylandi),
         )
 
-    def disa_aktarma_onaylandi(self, e):
-        if not self.pencere.open:
+    async def klasor_sec(self):
+        self.secim_acik = True
+        try:
+            return await self.dosya_secici.get_directory_path(
+                dialog_title="Select a folder for the exported file"
+            )
+        finally:
+            self.secim_acik = False
+
+    async def disa_aktarma_onaylandi(self, e):
+        if not self.pencere.open or self.secim_acik:
             return
         ad = self.ad_kutusu.value.strip()
         if not ad or any(harf in YASAK_HARFLER for harf in ad):
@@ -145,7 +141,11 @@ class CsvEkrani:
         yazi, uzanti, ayrac = BICIMLER[self.bicim_kutusu.value]
         if not ad.lower().endswith(uzanti):
             ad = ad + uzanti
-        yol = os.path.join(self.klasor, ad)
+        self.ad_hatasi_goster(None)
+        klasor = await self.klasor_sec()
+        if not klasor or not self.pencere.open:
+            return
+        yol = os.path.join(klasor, ad)
         try:
             if uzanti == ".json":
                 json_yaz(yol, self.basliklar, self.satirlar)
