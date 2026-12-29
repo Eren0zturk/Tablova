@@ -18,18 +18,27 @@ Uygulamanın arayüzü İngilizcedir.
 
 - **Open file:** Var olan bir SQLite dosyasını seçer.
 - **Create new:** Önce klasörü, sonra dosya adını sorar. Var olan bir dosyanın üzerine yazmaz.
+- **Dashboard:** Tablo, satır ve sütun sayılarını, dosya boyutunu ve her tablonun kartını gösterir. Karta tıklayınca tablo açılır.
+- **Ay / güneş simgesi:** Koyu ve açık tema arasında geçiş yapar.
 - **New table:** Tablonun adını ve sütunlarını sorar, tabloyu oluşturur.
 - **Delete table:** Onay aldıktan sonra seçilen tabloyu siler.
 - **Run SQL:** Yazılan komutları çalıştırır, sonucu veya hatayı gösterir. Birden çok komuttan biri hata verirse hiçbiri uygulanmaz.
-- **Import CSV:** CSV dosyasından yeni bir tablo oluşturur. Dosyanın ilk satırı sütun adı olur.
-- **Export CSV:** Seçilen tabloyu CSV dosyasına yazar. Var olan bir dosyanın üzerine yazmaz.
+  - **Templates:** SELECT, GROUP BY ve JOIN için hazır sorgu kalıpları.
+  - **History:** Son 10 sorgu. Tıklanan sorgu kutuya geri yazılır.
+  - Sorgunun kaç milisaniye sürdüğü sonucun yanında yazar. Ekranda ilk 500 satır görünür.
+  - **Export result:** Sonucu dosyaya aktarır (en çok 100000 satır).
+- **Import CSV:** CSV veya TSV dosyasından yeni bir tablo oluşturur. Dosyanın ilk satırı sütun adı olur.
+- **Export:** Seçilen tabloyu CSV, TSV veya JSON dosyasına yazar. Var olan bir dosyanın üzerine yazmaz.
 - **Data sekmesi:** Soldan seçilen tablonun satırlarını 50'şer gösterir ve bütün sütunlarda arama yapar.
+- **Sütun adına tıklama:** Tabloyu o sütuna göre sıralar. İlk tıklama artan, ikincisi azalan, üçüncüsü ilk sıradır.
 - **Add row:** Seçilen tabloya yeni satır ekler.
 - **Satıra tıklama:** Satırı düzenleme ve silme formunu açar.
 - **Save:** Son kayıttan sonra yapılan bütün değişiklikleri dosyaya yazar.
 - **Undo:** Son kayıttan sonra yapılan bütün değişiklikleri siler.
 - Kaydedilmemiş değişiklik varken çıkmadan veya başka dosyaya geçmeden önce uygulama sorar.
-- **Structure sekmesi:** Sütun adlarını, türlerini ve birincil anahtarı gösterir.
+- **Structure sekmesi:** Sütunların adını, türünü, birincil anahtar ve zorunluluk bilgisini, varsayılan değerini gösterir.
+  - **Add column:** Tabloya yeni sütun ekler.
+  - **Rename table:** Tablonun adını değiştirir.
 
 ## Dosyalar
 
@@ -37,18 +46,21 @@ Uygulamanın arayüzü İngilizcedir.
 |---|---|
 | `main.py` | Uygulamayı başlatır, ekranları birleştirir |
 | `veritabani.py` | sqlite3 işlemleri |
-| `csv_islemleri.py` | CSV okuma ve yazma |
+| `csv_islemleri.py` | CSV ve TSV okuma, yazma |
+| `json_islemleri.py` | JSON yazma |
 | `ekranlar/yan_menu.py` | Dosya düğmeleri ve tablo listesi |
-| `ekranlar/veri_ekrani.py` | Satırları sayfa sayfa gösterir, arama yapar |
+| `ekranlar/ozet_ekrani.py` | Karşılama ve özet (Dashboard) ekranı |
+| `ekranlar/veri_ekrani.py` | Satırları sayfa sayfa gösterir, arama ve sıralama yapar |
 | `ekranlar/tablo.py` | Başlığı sabit duran tabloyu çizer |
 | `ekranlar/tablo_formu.py` | Tablo oluşturma formu ve silme onayı |
-| `ekranlar/sql_ekrani.py` | SQL yazma ve sonuç ekranı |
+| `ekranlar/sql_ekrani.py` | SQL yazma ve sonuç ekranı, şablonlar, geçmiş |
 | `ekranlar/kayit.py` | Save ve Undo düğmeleri, kaydetme sorusu |
-| `ekranlar/csv_ekrani.py` | CSV aktarma pencereleri |
+| `ekranlar/csv_ekrani.py` | İçe ve dışa aktarma pencereleri |
 | `ekranlar/satir_formu.py` | Satır ekleme, düzenleme ve silme formu |
 | `ekranlar/mesaj.py` | Bilgi ve hata mesajlarını gösterir |
-| `ekranlar/yapi_ekrani.py` | Sütunları gösterir |
-| `renkler.py` | Uygulamanın renkleri |
+| `ekranlar/yapi_ekrani.py` | Sütunların bilgilerini gösterir |
+| `ekranlar/yapi_formu.py` | Sütun ekleme ve tablo adını değiştirme formları |
+| `renkler.py` | Uygulamanın renkleri, açık ve koyu tema |
 
 ## 1. aşama
 
@@ -59,3 +71,12 @@ Uygulamanın arayüzü İngilizcedir.
 - [x] SQL çalıştırma ve hatayı gösterme
 - [x] Değişiklikleri kaydetme veya geri alma
 - [x] CSV içe ve dışa aktarma
+
+## 2. aşama
+
+- [x] Özet ekranı
+- [x] Sütuna göre sıralama
+- [x] Açık ve koyu tema
+- [x] Sorgu süresi, geçmiş, şablonlar ve sonucu dışa aktarma
+- [x] Sütun ekleme ve tablo adını değiştirme
+- [x] JSON ve TSV dışa aktarma
