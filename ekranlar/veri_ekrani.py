@@ -14,6 +14,8 @@ class VeriEkrani:
         self.veritabani = veritabani
         self.tablo_adi = None
         self.aranan = ""
+        self.siralanan = None
+        self.azalan = False
         self.sayfa = 0
         self.sutun_adlari = []
         self.satirlar = []
@@ -54,7 +56,11 @@ class VeriEkrani:
                 self.tablo_yeri,
                 ft.Row(
                     controls=[
-                        ft.Text("Click a row to edit or delete it.", color="grey"),
+                        ft.Text(
+                            "Click a column name to sort, "
+                            "a row to edit or delete it.",
+                            color="grey",
+                        ),
                         self.onceki_dugmesi,
                         self.sayfa_bilgisi,
                         self.sonraki_dugmesi,
@@ -67,6 +73,7 @@ class VeriEkrani:
 
     def tablo_goster(self, tablo_adi):
         self.arama_kutusu.value = ""
+        self.siralanan = None
         self.sayfayi_goster(tablo_adi, "", 0)
 
     def sayfayi_goster(self, tablo_adi, aranan, sayfa, sona_kaydir=False):
@@ -74,17 +81,20 @@ class VeriEkrani:
         toplam = self.veritabani.satir_sayisi(tablo_adi, aranan)
         son_sayfa = max(toplam - 1, 0) // SAYFA_BOYU
         sayfa = min(sayfa, son_sayfa)
-        satirlar = self.veritabani.satirlari_getir(tablo_adi, aranan, sayfa)
+        satirlar = self.veritabani.satirlari_getir(
+            tablo_adi, aranan, sayfa, self.siralanan, self.azalan
+        )
         self.tablo_adi = tablo_adi
         self.aranan = aranan
         self.sayfa = sayfa
         self.sutun_adlari = [sutun[0] for sutun in sutunlar]
         self.satirlar = satirlar
         self.tablo_yeri.content = tablo_olustur(
-            self.sutun_adlari,
+            self.basliklari_yaz(),
             [[hucre_yaz(deger) for deger in satir] for kimlik, satir in satirlar],
             sona_kaydir,
             self.satira_tiklandi,
+            self.basliga_tiklandi,
         )
         ilk = sayfa * SAYFA_BOYU + 1
         son = sayfa * SAYFA_BOYU + len(satirlar)
@@ -94,6 +104,25 @@ class VeriEkrani:
             self.sayfa_bilgisi.value = "No rows found"
         self.onceki_dugmesi.disabled = sayfa == 0
         self.sonraki_dugmesi.disabled = son >= toplam
+
+    def basliklari_yaz(self):
+        basliklar = []
+        for ad in self.sutun_adlari:
+            if ad == self.siralanan:
+                ad = ad + (" ↓" if self.azalan else " ↑")
+            basliklar.append(ad)
+        return basliklar
+
+    def basliga_tiklandi(self, e):
+        sutun = self.sutun_adlari[e.control.data]
+        if sutun != self.siralanan:
+            self.siralanan = sutun
+            self.azalan = False
+        elif not self.azalan:
+            self.azalan = True
+        else:
+            self.siralanan = None
+        self.sayfayi_degistir(self.aranan, 0)
 
     def sayfayi_degistir(self, aranan, sayfa, sona_kaydir=False):
         try:
@@ -123,6 +152,7 @@ class VeriEkrani:
 
     def satir_eklendi(self):
         self.arama_kutusu.value = ""
+        self.siralanan = None
         toplam = self.veritabani.satir_sayisi(self.tablo_adi, "")
         self.sayfayi_degistir("", toplam // SAYFA_BOYU, sona_kaydir=True)
 

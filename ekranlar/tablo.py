@@ -24,12 +24,21 @@ def genislik_bul(yazilar):
     return min(en_uzun * HARF_GENISLIGI + BOSLUK, EN_GENIS_SUTUN)
 
 
-def satir_olustur(yazilar, genislikler, renk=None):
+def satir_olustur(yazilar, genislikler, renk=None, hucre_tiklandi=None):
     hucreler = []
-    for yazi, genislik in zip(yazilar, genislikler):
+    for sira, (yazi, genislik) in enumerate(zip(yazilar, genislikler)):
         yazi.max_lines = 1
         yazi.overflow = ft.TextOverflow.ELLIPSIS
-        hucreler.append(ft.Container(content=yazi, width=genislik, padding=12))
+        hucreler.append(
+            ft.Container(
+                content=yazi,
+                expand=genislik,
+                padding=12,
+                data=sira,
+                ink=hucre_tiklandi is not None,
+                on_click=hucre_tiklandi,
+            )
+        )
     return ft.Container(
         content=ft.Row(controls=hucreler, spacing=0),
         bgcolor=renk,
@@ -37,7 +46,13 @@ def satir_olustur(yazilar, genislikler, renk=None):
     )
 
 
-def tablo_olustur(basliklar, satirlar, sona_kaydir=False, satir_tiklandi=None):
+def tablo_olustur(
+    basliklar,
+    satirlar,
+    sona_kaydir=False,
+    satir_tiklandi=None,
+    baslik_tiklandi=None,
+):
     baslik_yazilari = [
         ft.Text(baslik, color=KREM, weight=ft.FontWeight.BOLD) for baslik in basliklar
     ]
@@ -53,7 +68,7 @@ def tablo_olustur(basliklar, satirlar, sona_kaydir=False, satir_tiklandi=None):
         satir_kutulari.append(kutu)
     tablo = ft.Column(
         controls=[
-            satir_olustur(baslik_yazilari, genislikler, YESIL),
+            satir_olustur(baslik_yazilari, genislikler, YESIL, baslik_tiklandi),
             ft.ListView(
                 controls=satir_kutulari,
                 expand=True,
@@ -63,8 +78,14 @@ def tablo_olustur(basliklar, satirlar, sona_kaydir=False, satir_tiklandi=None):
         width=sum(genislikler),
         spacing=0,
     )
+
+    def alana_yay(e):
+        tablo.width = max(sum(genislikler), e.width)
+        tablo.update()
+
     return ft.Row(
         controls=[tablo],
+        on_size_change=alana_yay,
         scroll=ft.ScrollMode.AUTO,
         vertical_alignment=ft.CrossAxisAlignment.STRETCH,
     )

@@ -3,6 +3,14 @@ import sqlite3
 
 SAYFA_BOYU = 50
 SONUC_SINIRI = 500
+TURKCE_HARFLER = {
+    "ç": "c~",
+    "ğ": "g~",
+    "ı": "h~",
+    "ö": "o~",
+    "ş": "s~",
+    "ü": "u~",
+}
 
 
 def sadelestir(metin):
@@ -13,6 +21,15 @@ def iceriyor(deger, aranan):
     if deger is None or isinstance(deger, bytes):
         return False
     return sadelestir(aranan) in sadelestir(str(deger))
+
+
+def sira_anahtari(deger):
+    if not isinstance(deger, str):
+        return deger
+    metin = deger.replace("I", "ı").replace("İ", "i").lower()
+    for harf, karsilik in TURKCE_HARFLER.items():
+        metin = metin.replace(harf, karsilik)
+    return metin
 
 
 def tirnakla(ad):
@@ -63,6 +80,7 @@ class Veritabani:
             yeni_baglanti.close()
             raise
         yeni_baglanti.create_function("iceriyor", 2, iceriyor)
+        yeni_baglanti.create_function("sira_anahtari", 1, sira_anahtari)
         self.kapat()
         self.baglanti = yeni_baglanti
         self.yol = yol
@@ -222,10 +240,14 @@ class Veritabani:
                 return [ad]
         raise sqlite3.OperationalError("table has no usable row id")
 
-    def satirlari_getir(self, tablo, aranan, sayfa):
+    def satirlari_getir(self, tablo, aranan, sayfa, siralanan=None, azalan=False):
         kimlik_sutunlari = self.kimlik_sutunlari(tablo)
         sql = f"SELECT {', '.join(kimlik_sutunlari)}, * FROM {tirnakla(tablo)}"
         sql += self.arama_kosulu(tablo, aranan)
+        if siralanan:
+            yon = "DESC" if azalan else "ASC"
+            sql += f" ORDER BY sira_anahtari({tirnakla(siralanan)}) {yon}, "
+            sql += ", ".join(kimlik_sutunlari)
         sql += " LIMIT :boyut OFFSET :atla"
         degerler = {
             "aranan": aranan,
