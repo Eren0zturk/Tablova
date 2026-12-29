@@ -7,10 +7,11 @@ from renkler import HATA, KIRMIZI, KREM, YESIL
 
 
 class Kayit:
-    def __init__(self, page, veritabani, geri_alindi):
+    def __init__(self, page, veritabani, geri_alindi, kaydedildi):
         self.page = page
         self.veritabani = veritabani
         self.geri_alindi = geri_alindi
+        self.kaydedildi = kaydedildi
         self.devam = None
         self.pencere = ft.AlertDialog()
         self.kaydet_dugmesi = ft.Button(
@@ -49,6 +50,7 @@ class Kayit:
         except sqlite3.Error as hata:
             hata_goster(self.page, f"Could not save changes: {hata}")
             return False
+        self.kaydedildi()
         self.page.update()
         return True
 

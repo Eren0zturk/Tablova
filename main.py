@@ -139,6 +139,10 @@ def main(page):
             dosya_degisti()
         page.update()
 
+    def kaydedildi():
+        if ozet_ekrani.govde.visible:
+            ozet_ac()
+
     async def uygulamayi_kapat():
         veritabani.kapat()
         await page.window.destroy()
@@ -149,7 +153,7 @@ def main(page):
 
     page.window.prevent_close = True
     page.window.on_event = pencere_olayi
-    kayit = Kayit(page, veritabani, geri_alindi)
+    kayit = Kayit(page, veritabani, geri_alindi, kaydedildi)
     veritabani.degisince = kayit.dugmeleri_ayarla
     tablo_formu = TabloFormu(page, veritabani, tabloyu_yenile, tablo_silindi)
     csv_ekrani = CsvEkrani(page, veritabani, tabloyu_yenile)
