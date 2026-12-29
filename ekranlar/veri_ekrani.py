@@ -5,6 +5,7 @@ import flet as ft
 from ekranlar.mesaj import hata_goster
 from ekranlar.satir_formu import SatirFormu
 from ekranlar.tablo import hucre_yaz, tablo_olustur
+from renkler import SOLUK
 from veritabani import SAYFA_BOYU
 
 
@@ -59,7 +60,7 @@ class VeriEkrani:
                         ft.Text(
                             "Click a column name to sort, "
                             "a row to edit or delete it.",
-                            color="grey",
+                            color=SOLUK,
                         ),
                         self.onceki_dugmesi,
                         self.sayfa_bilgisi,

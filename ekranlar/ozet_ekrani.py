@@ -1,6 +1,6 @@
 import flet as ft
 
-from renkler import KREM, YESIL
+from renkler import CIZGI, KART, KREM, SOLUK, VURGU, YESIL
 
 
 def boyutu_yaz(bayt):
@@ -38,8 +38,8 @@ def sayi_karti(simge, sayi, aciklama):
 def beyaz_kart(icerik, tiklandi=None):
     return ft.Container(
         col=4,
-        bgcolor="white",
-        border=ft.Border.all(1, "grey300"),
+        bgcolor=KART,
+        border=ft.Border.all(1, CIZGI),
         border_radius=14,
         padding=18,
         content=ft.Column(controls=icerik, spacing=8),
@@ -51,7 +51,7 @@ def beyaz_kart(icerik, tiklandi=None):
 def kart_basligi(simge, metin):
     return ft.Row(
         controls=[
-            ft.Icon(simge, color=YESIL),
+            ft.Icon(simge, color=VURGU),
             ft.Text(
                 metin,
                 size=16,
@@ -122,8 +122,8 @@ class OzetEkrani:
             [
                 kart_basligi(ft.Icons.TABLE_CHART, ad),
                 ft.Text(f"Rows: {satir}   Columns: {sutun}"),
-                ft.ProgressBar(value=pay, color=YESIL, bgcolor="grey300", border_radius=4),
-                ft.Text(f"{pay:.0%} of all rows", size=12, color="grey"),
+                ft.ProgressBar(value=pay, color=VURGU, bgcolor=CIZGI, border_radius=4),
+                ft.Text(f"{pay:.0%} of all rows", size=12, color=SOLUK),
             ],
             self.kart_tiklandi,
         )

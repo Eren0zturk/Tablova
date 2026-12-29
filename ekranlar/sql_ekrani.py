@@ -3,7 +3,7 @@ import sqlite3
 import flet as ft
 
 from ekranlar.tablo import hucre_yaz, tablo_olustur
-from renkler import KIRMIZI, YESIL
+from renkler import HATA, VURGU
 from veritabani import SONUC_SINIRI
 
 
@@ -53,28 +53,28 @@ class SqlEkrani:
         self.sonucu_temizle()
         sql = self.sql_kutusu.value.strip()
         if not sql:
-            self.mesaji_yaz("Enter an SQL command.", KIRMIZI)
+            self.mesaji_yaz("Enter an SQL command.", HATA)
             self.page.update()
             return
         try:
             basliklar, satirlar, etkilenen = self.veritabani.sql_calistir(sql)
         except sqlite3.Error as hata:
-            self.mesaji_yaz(f"Could not run SQL: {hata}", KIRMIZI)
+            self.mesaji_yaz(f"Could not run SQL: {hata}", HATA)
             self.page.update()
             return
         if basliklar:
             self.sonucu_goster(basliklar, satirlar)
         else:
-            self.mesaji_yaz(f"Done. Rows affected: {etkilenen}", YESIL)
+            self.mesaji_yaz(f"Done. Rows affected: {etkilenen}", VURGU)
         self.sql_calisti()
         self.page.update()
 
     def sonucu_goster(self, basliklar, satirlar):
         if len(satirlar) > SONUC_SINIRI:
             satirlar = satirlar[:SONUC_SINIRI]
-            self.mesaji_yaz(f"Showing the first {SONUC_SINIRI} rows.", YESIL)
+            self.mesaji_yaz(f"Showing the first {SONUC_SINIRI} rows.", VURGU)
         else:
-            self.mesaji_yaz(f"Rows found: {len(satirlar)}", YESIL)
+            self.mesaji_yaz(f"Rows found: {len(satirlar)}", VURGU)
         self.sonuc_yeri.content = tablo_olustur(
             basliklar,
             [[hucre_yaz(deger) for deger in satir] for satir in satirlar],

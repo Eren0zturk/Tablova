@@ -12,7 +12,7 @@ from ekranlar.tablo_formu import TabloFormu
 from ekranlar.veri_ekrani import VeriEkrani
 from ekranlar.yan_menu import YanMenu
 from ekranlar.yapi_ekrani import YapiEkrani
-from renkler import KIRMIZI, KREM, YESIL
+from renkler import ACIK_TEMA, HATA, KOYU_TEMA, VURGU
 from veritabani import Veritabani
 
 KLASOR = os.path.dirname(os.path.abspath(__file__))
@@ -23,9 +23,9 @@ def main(page):
     page.window.icon = os.path.join(KLASOR, "assets", "simge.ico")
     page.window.width = 1200
     page.window.height = 780
-    page.theme = ft.Theme(color_scheme_seed=YESIL)
+    page.theme = ACIK_TEMA
+    page.dark_theme = KOYU_TEMA
     page.theme_mode = ft.ThemeMode.LIGHT
-    page.bgcolor = KREM
     page.padding = 0
 
     veritabani = Veritabani()
@@ -35,7 +35,7 @@ def main(page):
         "Welcome to Tablova",
         size=22,
         weight=ft.FontWeight.BOLD,
-        color=YESIL,
+        color=VURGU,
         max_lines=1,
         overflow=ft.TextOverflow.ELLIPSIS,
         expand=True,
@@ -67,7 +67,7 @@ def main(page):
     tablo_sil_dugmesi = ft.TextButton(
         "Delete table",
         icon=ft.Icons.DELETE_OUTLINE,
-        style=ft.ButtonStyle(color=KIRMIZI),
+        style=ft.ButtonStyle(color=HATA),
         on_click=tablo_sil_tiklandi,
     )
 

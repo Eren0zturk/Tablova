@@ -33,6 +33,12 @@ class YanMenu:
         self.sql_ac = sql_ac
         self.dosya_secici = ft.FilePicker()
         self.dosya_adi = ft.Text("No open file", color=KREM)
+        self.tema_dugmesi = ft.IconButton(
+            icon=ft.Icons.DARK_MODE,
+            icon_color=KREM,
+            tooltip="Dark theme",
+            on_click=self.tema_degisti,
+        )
         self.tablo_listesi = ft.ListView(expand=True, spacing=5)
         self.ac_dugmesi = ft.Button(
             "Open file",
@@ -113,7 +119,9 @@ class YanMenu:
                                 size=26,
                                 weight=ft.FontWeight.BOLD,
                                 color=KREM,
+                                expand=True,
                             ),
+                            self.tema_dugmesi,
                         ]
                     ),
                     self.ac_dugmesi,
@@ -135,6 +143,17 @@ class YanMenu:
                 spacing=15,
             ),
         )
+
+    def tema_degisti(self, e):
+        if self.page.theme_mode == ft.ThemeMode.LIGHT:
+            self.page.theme_mode = ft.ThemeMode.DARK
+            self.tema_dugmesi.icon = ft.Icons.LIGHT_MODE
+            self.tema_dugmesi.tooltip = "Light theme"
+        else:
+            self.page.theme_mode = ft.ThemeMode.LIGHT
+            self.tema_dugmesi.icon = ft.Icons.DARK_MODE
+            self.tema_dugmesi.tooltip = "Dark theme"
+        self.page.update()
 
     def dugmeleri_ayarla(self, acik):
         self.ac_dugmesi.disabled = not acik

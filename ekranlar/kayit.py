@@ -3,7 +3,7 @@ import sqlite3
 import flet as ft
 
 from ekranlar.mesaj import bilgi_goster, hata_goster
-from renkler import KIRMIZI, KREM, YESIL
+from renkler import HATA, KIRMIZI, KREM, YESIL
 
 
 class Kayit:
@@ -111,7 +111,7 @@ class Kayit:
             [
                 ft.TextButton(
                     "Continue without saving",
-                    style=ft.ButtonStyle(color=KIRMIZI),
+                    style=ft.ButtonStyle(color=HATA),
                     on_click=self.kaydetmeden_devam_tiklandi,
                 ),
                 ft.Button("Save", on_click=self.kaydet_ve_devam_tiklandi),

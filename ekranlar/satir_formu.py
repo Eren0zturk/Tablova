@@ -3,7 +3,7 @@ import sqlite3
 import flet as ft
 
 from ekranlar.mesaj import bilgi_goster
-from renkler import KIRMIZI
+from renkler import HATA, KIRMIZI
 
 
 def metne_cevir(deger):
@@ -24,7 +24,7 @@ class SatirFormu:
         self.kimlik = None
         self.eski_degerler = {}
         self.kutular = {}
-        self.hata_yazisi = ft.Text(color=KIRMIZI)
+        self.hata_yazisi = ft.Text(color=HATA)
         self.pencere = ft.AlertDialog()
         self.silme_penceresi = ft.AlertDialog()
 
@@ -51,7 +51,7 @@ class SatirFormu:
             [
                 ft.TextButton(
                     "Delete",
-                    style=ft.ButtonStyle(color=KIRMIZI),
+                    style=ft.ButtonStyle(color=HATA),
                     on_click=self.sil_tiklandi,
                 ),
                 ft.TextButton("Cancel", on_click=self.vazgec_tiklandi),

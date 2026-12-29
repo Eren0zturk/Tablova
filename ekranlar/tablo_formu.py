@@ -3,7 +3,7 @@ import sqlite3
 import flet as ft
 
 from ekranlar.mesaj import bilgi_goster, hata_goster
-from renkler import KIRMIZI
+from renkler import HATA, KIRMIZI
 
 TURLER = ["INTEGER", "TEXT", "REAL", "NUMERIC", "BLOB"]
 
@@ -43,7 +43,7 @@ class TabloFormu:
         self.silinecek_tablo = None
         self.sutunlar = []
         self.ad_kutusu = ft.TextField(label="Table name")
-        self.hata_yazisi = ft.Text(color=KIRMIZI)
+        self.hata_yazisi = ft.Text(color=HATA)
         self.alanlar = ft.Column()
         self.pencere = ft.AlertDialog()
         self.silme_penceresi = ft.AlertDialog()
@@ -53,7 +53,7 @@ class TabloFormu:
             return
         self.sutunlar = [SutunSatiri("id", "INTEGER", True, self.sutunu_cikar)]
         self.ad_kutusu = ft.TextField(label="Table name", autofocus=True)
-        self.hata_yazisi = ft.Text(color=KIRMIZI)
+        self.hata_yazisi = ft.Text(color=HATA)
         self.alanlar = ft.Column(
             controls=[ft.Container(height=1), self.sutunlar[0].govde],
             scroll=ft.ScrollMode.AUTO,

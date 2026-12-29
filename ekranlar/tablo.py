@@ -1,6 +1,6 @@
 import flet as ft
 
-from renkler import KREM, YESIL
+from renkler import CIZGI, KREM, SOLUK, YESIL
 
 HARF_GENISLIGI = 9
 BOSLUK = 36
@@ -10,9 +10,9 @@ EN_UZUN_YAZI = 100
 
 def hucre_yaz(deger):
     if deger is None:
-        return ft.Text("NULL", italic=True, color="grey")
+        return ft.Text("NULL", italic=True, color=SOLUK)
     if isinstance(deger, bytes):
-        return ft.Text(f"BLOB ({len(deger)} bytes)", italic=True, color="grey")
+        return ft.Text(f"BLOB ({len(deger)} bytes)", italic=True, color=SOLUK)
     metin = str(deger).replace("\n", " ")
     if len(metin) > EN_UZUN_YAZI:
         metin = metin[:EN_UZUN_YAZI] + "..."
@@ -42,7 +42,7 @@ def satir_olustur(yazilar, genislikler, renk=None, hucre_tiklandi=None):
     return ft.Container(
         content=ft.Row(controls=hucreler, spacing=0),
         bgcolor=renk,
-        border=ft.Border.only(bottom=ft.BorderSide(1, "grey300")),
+        border=ft.Border.only(bottom=ft.BorderSide(1, CIZGI)),
     )
 
 
