@@ -5,6 +5,8 @@ import flet as ft
 from ekranlar.mesaj import bilgi_goster
 from renkler import HATA, KIRMIZI
 
+EN_FAZLA_KUTU = 6
+
 
 def metne_cevir(deger):
     if deger is None:
@@ -76,10 +78,12 @@ class SatirFormu:
                 disabled=isinstance(deger, bytes),
             )
         self.hata_yazisi.value = ""
+        cok_kutu = len(self.kutular) > EN_FAZLA_KUTU
         alanlar = ft.Column(
             controls=[ft.Container(height=1), *self.kutular.values()],
             scroll=ft.ScrollMode.AUTO,
-            expand=True,
+            expand=cok_kutu,
+            tight=not cok_kutu,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
         )
         self.pencere = ft.AlertDialog(
@@ -88,6 +92,7 @@ class SatirFormu:
             content=ft.Column(
                 controls=[ft.Text(aciklama), self.hata_yazisi, alanlar],
                 width=400,
+                tight=not cok_kutu,
             ),
             actions=dugmeler,
         )

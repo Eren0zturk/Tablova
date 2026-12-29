@@ -7,6 +7,14 @@ import flet as ft
 from csv_islemleri import csv_oku, csv_yaz, tur_bul
 from ekranlar.mesaj import bilgi_goster, hata_goster
 from ekranlar.yan_menu import YASAK_HARFLER
+from json_islemleri import json_yaz
+
+BICIMLER = {
+    "csv_noktali": ("CSV, semicolon (Turkish Excel)", ".csv", ";"),
+    "csv_virgul": ("CSV, comma", ".csv", ","),
+    "tsv": ("TSV, tab", ".tsv", "\t"),
+    "json": ("JSON", ".json", None),
+}
 
 
 class CsvEkrani:
@@ -20,7 +28,7 @@ class CsvEkrani:
         self.satirlar = []
         self.klasor = None
         self.ad_kutusu = ft.TextField()
-        self.ayrac_kutusu = ft.Dropdown()
+        self.bicim_kutusu = ft.Dropdown()
         self.pencere = ft.AlertDialog()
 
     async def ice_aktar_tiklandi(self, e):
@@ -31,7 +39,7 @@ class CsvEkrani:
             dosyalar = await self.dosya_secici.pick_files(
                 dialog_title="Select a CSV file",
                 file_type=ft.FilePickerFileType.CUSTOM,
-                allowed_extensions=["csv", "txt"],
+                allowed_extensions=["csv", "tsv", "txt"],
             )
         finally:
             self.secim_acik = False
@@ -91,7 +99,7 @@ class CsvEkrani:
         self.secim_acik = True
         try:
             klasor = await self.dosya_secici.get_directory_path(
-                dialog_title="Select a folder for the CSV file"
+                dialog_title="Select a folder for the exported file"
             )
         finally:
             self.secim_acik = False
@@ -106,20 +114,24 @@ class CsvEkrani:
         for harf in YASAK_HARFLER:
             dosya_adi = dosya_adi.replace(harf, "_")
         self.ad_kutusu = ft.TextField(
-            label="File name", value=dosya_adi + ".csv", autofocus=True
+            label="File name", value=dosya_adi, autofocus=True
         )
-        self.ayrac_kutusu = ft.Dropdown(
-            label="Separator",
-            value=";",
+        secenekler = []
+        for anahtar, (yazi, uzanti, ayrac) in BICIMLER.items():
+            secenekler.append(ft.DropdownOption(key=anahtar, text=yazi))
+        self.bicim_kutusu = ft.Dropdown(
+            label="Format",
+            value="csv_noktali",
             width=400,
-            options=[
-                ft.DropdownOption(key=";", text="Semicolon (Turkish Excel)"),
-                ft.DropdownOption(key=",", text="Comma"),
-            ],
+            options=secenekler,
         )
         self.pencere_ac(
-            "Export CSV",
-            [self.ad_kutusu, self.ayrac_kutusu],
+            "Export data",
+            [
+                ft.Text(f"Rows to export: {len(satirlar)}"),
+                self.ad_kutusu,
+                self.bicim_kutusu,
+            ],
             ft.Button("Export", on_click=self.disa_aktarma_onaylandi),
         )
 
@@ -130,15 +142,15 @@ class CsvEkrani:
         if not ad or any(harf in YASAK_HARFLER for harf in ad):
             self.ad_hatasi_goster(f"Enter a valid name. Not allowed: {YASAK_HARFLER}")
             return
-        if not ad.lower().endswith(".csv"):
-            ad = ad + ".csv"
+        yazi, uzanti, ayrac = BICIMLER[self.bicim_kutusu.value]
+        if not ad.lower().endswith(uzanti):
+            ad = ad + uzanti
+        yol = os.path.join(self.klasor, ad)
         try:
-            csv_yaz(
-                os.path.join(self.klasor, ad),
-                self.basliklar,
-                self.satirlar,
-                self.ayrac_kutusu.value,
-            )
+            if uzanti == ".json":
+                json_yaz(yol, self.basliklar, self.satirlar)
+            else:
+                csv_yaz(yol, self.basliklar, self.satirlar, ayrac)
         except FileExistsError:
             self.ad_hatasi_goster(
                 "A file with this name already exists. Enter another name."

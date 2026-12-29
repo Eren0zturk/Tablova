@@ -24,6 +24,8 @@ def main(page):
     page.window.icon = os.path.join(KLASOR, "assets", "simge.ico")
     page.window.width = 1200
     page.window.height = 780
+    page.window.min_width = 1000
+    page.window.min_height = 700
     page.theme = ACIK_TEMA
     page.dark_theme = KOYU_TEMA
     page.theme_mode = ft.ThemeMode.LIGHT
@@ -81,7 +83,7 @@ def main(page):
         await csv_ekrani.disa_aktar(baslik.value)
 
     csv_ver_dugmesi = ft.TextButton(
-        "Export CSV",
+        "Export",
         icon=ft.Icons.DOWNLOAD,
         on_click=csv_ver_tiklandi,
     )
