@@ -18,6 +18,7 @@ class YanMenu:
         kayit,
         dosya_degisti,
         tablo_secildi,
+        ozet_ac,
         yeni_tablo,
         sql_ac,
         csv_al,
@@ -27,6 +28,7 @@ class YanMenu:
         self.kayit = kayit
         self.dosya_degisti = dosya_degisti
         self.tablo_secildi = tablo_secildi
+        self.ozet_ac = ozet_ac
         self.yeni_tablo = yeni_tablo
         self.sql_ac = sql_ac
         self.dosya_secici = ft.FilePicker()
@@ -47,6 +49,15 @@ class YanMenu:
             bgcolor=KREM,
             color=YESIL,
             on_click=self.olustur_tiklandi,
+        )
+        self.ozet_dugmesi = ft.Button(
+            "Dashboard",
+            icon=ft.Icons.DASHBOARD,
+            width=200,
+            bgcolor=KREM,
+            color=YESIL,
+            visible=False,
+            on_click=self.ozet_tiklandi,
         )
         self.yeni_tablo_dugmesi = ft.TextButton(
             "New table",
@@ -109,6 +120,7 @@ class YanMenu:
                     self.olustur_dugmesi,
                     self.dosya_adi,
                     kayit.govde,
+                    self.ozet_dugmesi,
                     ft.Row(
                         controls=[
                             ft.Text("Tables", color=KREM, weight=ft.FontWeight.BOLD),
@@ -193,6 +205,7 @@ class YanMenu:
 
     def ekrani_yenile(self):
         self.dosya_adi.value = os.path.basename(self.veritabani.yol)
+        self.ozet_dugmesi.visible = True
         self.yeni_tablo_dugmesi.visible = True
         self.sql_dugmesi.visible = True
         self.csv_dugmesi.visible = True
@@ -212,6 +225,11 @@ class YanMenu:
                     on_click=self.tabloya_tiklandi,
                 )
             )
+
+    def ozet_tiklandi(self, e):
+        self.ozet_ac()
+        self.secimi_goster(None)
+        self.page.update()
 
     def yeni_tablo_tiklandi(self, e):
         self.yeni_tablo()

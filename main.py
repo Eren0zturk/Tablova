@@ -1,9 +1,12 @@
 import os
+import sqlite3
 
 import flet as ft
 
 from ekranlar.csv_ekrani import CsvEkrani
 from ekranlar.kayit import Kayit
+from ekranlar.mesaj import hata_goster
+from ekranlar.ozet_ekrani import OzetEkrani
 from ekranlar.sql_ekrani import SqlEkrani
 from ekranlar.tablo_formu import TabloFormu
 from ekranlar.veri_ekrani import VeriEkrani
@@ -18,8 +21,8 @@ KLASOR = os.path.dirname(os.path.abspath(__file__))
 def main(page):
     page.title = "Tablova"
     page.window.icon = os.path.join(KLASOR, "assets", "simge.ico")
-    page.window.width = 1100
-    page.window.height = 700
+    page.window.width = 1200
+    page.window.height = 780
     page.theme = ft.Theme(color_scheme_seed=YESIL)
     page.theme_mode = ft.ThemeMode.LIGHT
     page.bgcolor = KREM
@@ -29,7 +32,7 @@ def main(page):
     veri_ekrani = VeriEkrani(page, veritabani)
     yapi_ekrani = YapiEkrani()
     baslik = ft.Text(
-        "Open a database or create a new one to get started.",
+        "Welcome to Tablova",
         size=22,
         weight=ft.FontWeight.BOLD,
         color=YESIL,
@@ -81,23 +84,30 @@ def main(page):
         visible=False,
     )
 
+    def ekrani_sec(ekran):
+        ozet_ekrani.govde.visible = ekran == "ozet"
+        sekmeler.visible = ekran == "tablo"
+        tablo_dugmeleri.visible = ekran == "tablo"
+        sql_ekrani.govde.visible = ekran == "sql"
+
+    def ozet_ac():
+        baslik.value = "Dashboard"
+        ekrani_sec("ozet")
+        try:
+            ozet_ekrani.ozeti_goster()
+        except (OSError, sqlite3.Error) as hata:
+            ozet_ekrani.govde.controls = []
+            hata_goster(page, f"Could not read database: {hata}")
+
     def dosya_degisti():
-        sql_ekrani.govde.visible = False
         sql_ekrani.sonucu_temizle()
-        sekmeler.visible = False
-        tablo_dugmeleri.visible = False
-        if veritabani.tablolari_getir():
-            baslik.value = "Select a table on the left to see its data."
-        else:
-            baslik.value = "This database has no tables yet."
+        ozet_ac()
 
     def tablo_secildi(tablo):
         veri_ekrani.tablo_goster(tablo)
         yapi_ekrani.sutunlari_goster(veritabani.sutunlari_getir(tablo))
         baslik.value = tablo
-        sql_ekrani.govde.visible = False
-        sekmeler.visible = True
-        tablo_dugmeleri.visible = True
+        ekrani_sec("tablo")
 
     def tablo_olusturuldu(tablo):
         yan_menu.tablolari_goster()
@@ -110,9 +120,7 @@ def main(page):
 
     def sql_ac():
         baslik.value = "Run SQL"
-        sekmeler.visible = False
-        tablo_dugmeleri.visible = False
-        sql_ekrani.govde.visible = True
+        ekrani_sec("sql")
 
     def sql_calisti():
         yan_menu.tablolari_goster()
@@ -148,10 +156,13 @@ def main(page):
         kayit,
         dosya_degisti,
         tablo_secildi,
+        ozet_ac,
         tablo_formu.yeni_tablo,
         sql_ac,
         csv_ekrani.ice_aktar_tiklandi,
     )
+
+    ozet_ekrani = OzetEkrani(veritabani, yan_menu.tabloyu_sec)
 
     page.add(
         ft.Row(
@@ -161,6 +172,7 @@ def main(page):
                     content=ft.Column(
                         controls=[
                             ft.Row(controls=[baslik, tablo_dugmeleri]),
+                            ozet_ekrani.govde,
                             sekmeler,
                             sql_ekrani.govde,
                         ]

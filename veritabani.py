@@ -149,6 +149,17 @@ class Veritabani:
             (tablo,),
         ).fetchall()
 
+    def tablo_ozetleri(self):
+        ozetler = []
+        for tablo in self.tablolari_getir():
+            satir = self.satir_sayisi(tablo, "")
+            sutun = len(self.sutunlari_getir(tablo))
+            ozetler.append((tablo, satir, sutun))
+        return ozetler
+
+    def dosya_boyutu(self):
+        return os.path.getsize(self.yol)
+
     def tablo_olustur(self, tablo, sutunlar):
         tanimlar = []
         anahtarlar = []
